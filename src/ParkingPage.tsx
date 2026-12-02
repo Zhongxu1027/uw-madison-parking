@@ -9,6 +9,7 @@ import type { Feed, Garage, Source } from "./parking";
 
 import { copy, formatDistance, formatHours, formatMadisonTime, LANGUAGE_KEY, type Language } from "./language";
 import { readParking, newestFeed, type Snapshot } from "./parking-client";
+import { HOSPITAL_PARKING_URL, madisonRateTime, visitorRate } from "./visitor-rates";
 import BuildingSearch from "./BuildingSearch";
 import { walkingUrl, type Building } from "./buildings";
 import campusDirectory from "./data/garages.json";
@@ -42,11 +43,12 @@ function SourceStatus({ source, state, now, language }: { source: Source; state:
   );
 }
 
-function GarageCard({ row, now, destination, language }: {
-  row: ReturnType<typeof rankGarages>[number]; now: number; destination: Building | null; language: Language;
+function GarageCard({ row, now, rateTime, destination, language }: {
+  row: ReturnType<typeof rankGarages>[number]; now: number; rateTime: ReturnType<typeof madisonRateTime>; destination: Building | null; language: Language;
 }) {
   const t = copy[language];
   const { garage, source, stale, distance } = row;
+  const rate = visitorRate(garage, source, rateTime, language);
   const count = garage.available;
   const checkEntry = needsEntryCheck(garage, now);
   const status = count === null ? t.unknown : stale ? t.old : count === 0 ? t.full : checkEntry ? t.restricted : t.available;
@@ -70,10 +72,22 @@ function GarageCard({ row, now, destination, language }: {
       </div>
       {hasLateEntryRestriction(garage) && <p className="restriction"><Clock3 size={14} aria-hidden="true" />{t.restriction}</p>}
       {distance !== null && <div className="distance">{formatDistance(distance, language)} <span>{t.straightLine}</span></div>}
+      <div className="visitor-rate">
+        <div className="rate-heading">
+          <span>{t.currentRate}</span>
+          <a href={rate.url} target="_blank" rel="noreferrer">{t.rateSource}<ArrowUpRight size={12} aria-hidden="true" /></a>
+        </div>
+        <strong className="rate-price">{rate.price}</strong>
+        <p>{rate.detail}</p>
+        {rate.eventNote && <p>{rate.eventNote}</p>}
+        {rate.validation && <p><a href={HOSPITAL_PARKING_URL} target="_blank" rel="noreferrer">{rate.validation}</a></p>}
+      </div>
       <div className="card-footer">
         <details>
           <summary>{t.rules}</summary>
-          <p>{formatHours(garage, language)}</p>
+          {rate.scheduleNote && <p>{rate.scheduleNote}</p>}
+          {rate.otherRates.map(([label, price, detail]) => <p key={label}><strong>{label} · {price}</strong><br />{detail}</p>)}
+          {rate.showMapHours && <p>{formatHours(garage, language)}</p>}
           <a href={source === "campus" ? CAMPUS_HOURS_URL : CITY_GARAGE_URL} target="_blank" rel="noreferrer">{t.official}<ArrowUpRight size={12} aria-hidden="true" /></a>
         </details>
         <div className="route-links">
@@ -115,7 +129,7 @@ export default function ParkingPage() {
   const [states, setStates] = useState({ campus: initialFeed, city: initialFeed });
   const [destination, setDestination] = useState<Building | null>(null);
   const [busy, setBusy] = useState(true);
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(Date.now);
   const inFlight = useRef<AbortController | null>(null);
   const lastStarted = useRef<number | null>(null);
 
@@ -149,19 +163,21 @@ export default function ParkingPage() {
     const scheduleRefresh = () => {
       window.clearTimeout(timer);
       if (document.visibilityState !== "visible") return;
-      setNow(Date.now());
+      const wallTime = Date.now();
+      setNow(wallTime);
       if (lastStarted.current === null || performance.now() - lastStarted.current >= REFRESH_INTERVAL) {
         void refresh();
       }
       const elapsed = lastStarted.current === null ? 0 : performance.now() - lastStarted.current;
-      timer = window.setTimeout(scheduleRefresh, Math.max(1, REFRESH_INTERVAL - elapsed));
+      const untilMinuteChange = REFRESH_INTERVAL - wallTime % REFRESH_INTERVAL;
+      timer = window.setTimeout(scheduleRefresh, Math.max(1, Math.min(untilMinuteChange, REFRESH_INTERVAL - elapsed)));
     };
 
     scheduleRefresh();
     document.addEventListener("visibilitychange", scheduleRefresh);
     window.addEventListener("online", scheduleRefresh);
     return () => {
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", scheduleRefresh);
       window.removeEventListener("online", scheduleRefresh);
       inFlight.current?.abort();
@@ -177,6 +193,7 @@ export default function ParkingPage() {
     return garages.map(garage => ({ garage, source, stale }));
   }), destination?.point ?? null, now);
 
+  const rateTime = madisonRateTime(now);
   const available = rows.filter(row => row.recommended);
   const pending = busy && !states.campus.feed && !states.city.feed && !states.campus.failed && !states.city.failed;
 
@@ -231,7 +248,7 @@ export default function ParkingPage() {
             </div>
           ) : (
             <ul className="garage-grid" aria-label={t.garageList}>
-              {rows.map(row => <GarageCard language={language} row={row} now={now} destination={destination} key={row.garage.id} />)}
+              {rows.map(row => <GarageCard language={language} row={row} now={now} rateTime={rateTime} destination={destination} key={row.garage.id} />)}
             </ul>
           )}
         </section>

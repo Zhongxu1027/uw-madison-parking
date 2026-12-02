@@ -146,7 +146,13 @@ a, button, summary { outline-offset: 4px; }
 .distance, .restriction { margin: 0 0 9px; color: #674a46; font-size: .73rem; font-weight: 650; }
 .distance span { margin-left: 4px; color: var(--muted); font-weight: 420; }
 .restriction { display: flex; align-items: center; gap: 5px; color: var(--amber); }
-.card-footer { align-items: flex-start; margin-top: auto; border-top: 1px solid #f0ece7; padding: 1px 0 0; }
+.visitor-rate { margin: auto 0 10px; padding: 10px 12px; border-radius: 8px; background: #f7f4f1; }
+.rate-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: .81rem; }
+.rate-heading a { display: inline-flex; align-items: center; gap: 2px; color: var(--wine); white-space: nowrap; }
+.rate-price { display: block; margin-top: 4px; font-size: 1.06rem; line-height: 1.35; }
+.visitor-rate p { margin: 3px 0 0; font-size: .85rem; line-height: 1.45; color: var(--muted); }
+.visitor-rate p a, .rate-heading a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.card-footer { align-items: flex-start; border-top: 1px solid #f0ece7; padding: 1px 0 0; }
 .card-footer details { color: var(--muted); font-size: .76rem; line-height: 1.5; }
 .card-footer summary { cursor: pointer; width: fit-content; min-height: 41px; padding: 11px 2px 8px 0; white-space: nowrap; }
 .card-footer details p { margin: 0 0 5px; white-space: pre-line; }

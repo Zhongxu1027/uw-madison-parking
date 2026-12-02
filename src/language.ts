@@ -30,11 +30,12 @@ const en = {
   openSpaces: (count: number) => `${count.toLocaleString("en-US")} open ${count === 1 ? "space" : "spaces"}`,
   restriction: "Visitor entry closes at 9 p.m.", straightLine: "straight-line distance",
   distance: (value: string) => `About ${value} to destination`, meters: "m", kilometers: "km",
-  rules: "Parking rules", official: "Official details", walk: "Walk to building", drive: "Drive to garage",
+  currentRate: "Standard visitor rate now", rateSource: "Official rates",
+  rules: "Hours & access", official: "Official details", walk: "Walk to building", drive: "Drive to garage",
   walkLabel: (from: string, to: string) => `Walk from ${from} to ${to}`, driveLabel: (name: string) => `Drive to ${name}`,
   hoursFallback: "Check the official parking rules and signs at the entrance for hours.",
-  minuteFooter: "UW and city parking counts are checked every minute. The city may publish new counts less often. Special events and posted signs may restrict visitor entry.",
-  footer: "Official space estimates are collected about every 5 minutes. See the update times above. Special events and posted signs may restrict visitor entry.",
+  minuteFooter: "UW and city parking counts are checked every minute. The city may publish new counts less often. Posted event rates and access restrictions may apply.",
+  footer: "Official space estimates are collected about every 5 minutes. See the update times above. Posted event rates and access restrictions may apply.",
   campusHours: "Campus parking hours", cityDetails: "City garage details",
 };
 
@@ -62,11 +63,12 @@ const zh: typeof en = {
   addressFallback: "查看导航获取位置", spaceUnit: () => "空位", openSpaces: count => `${count.toLocaleString("zh-CN")} 个空位`,
   restriction: "晚 9 点后访客不能入场", straightLine: "直线距离",
   distance: value => `距目的地约 ${value}`, meters: "米", kilometers: "公里",
-  rules: "停车规则", official: "官方详情", walk: "步行到楼", drive: "驾车到库",
+  currentRate: "当前访客标准费率", rateSource: "官方费率",
+  rules: "时段与入场规则", official: "官方详情", walk: "步行到楼", drive: "驾车到库",
   walkLabel: (from, to) => `从 ${from} 步行至 ${to}`, driveLabel: name => `导航到 ${name}`,
   hoursFallback: "开放时间以官方说明和入口标牌为准。",
-  minuteFooter: "网站每分钟向学校和市政府查询一次车位，市府可能间隔几分钟才发布新数字。临时活动或入口标牌可能限制访客入场。",
-  footer: "网站约每 5 分钟采集一次官方估算空位，实际更新时间见页面上方。临时活动或入口标牌可能限制访客入场。",
+  minuteFooter: "网站每分钟向学校和市政府查询一次车位，市府可能间隔几分钟才发布新数字。活动期间的收费和入场限制以现场标牌为准。",
+  footer: "网站约每 5 分钟采集一次官方估算空位，实际更新时间见页面上方。活动期间的收费和入场限制以现场标牌为准。",
   campusHours: "校内停车时间", cityDetails: "市营车库详情",
 };
 

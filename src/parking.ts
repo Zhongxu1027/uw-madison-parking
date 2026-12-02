@@ -46,8 +46,13 @@ export function hasLateEntryRestriction(garage: Garage) {
   return garage.lot === "46" && /after 9\s*p\.?m\.?/i.test(garage.hours);
 }
 
+export function picnicPointClosed(hour: number) {
+  return hour < 4 || hour >= 22;
+}
+
 export function needsEntryCheck(garage: Garage, now: number) {
   const hour = Number(madisonHour.format(now));
+  if (garage.lot === "130") return picnicPointClosed(hour);
   return hasLateEntryRestriction(garage) && (hour >= 21 || hour < 7);
 }
 
