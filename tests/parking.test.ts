@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { searchBuildings, walkingUrl, type Building } from "../src/buildings.ts";
+import { popularDestinations, searchBuildings, walkingUrl, type Building } from "../src/buildings.ts";
 import { CITY_GARAGE, isStale, rankGarages, type Feed } from "../src/parking.ts";
 
 const places: Building[] = JSON.parse(readFileSync(new URL("../src/data/buildings.json", import.meta.url), "utf8"));
@@ -10,6 +10,16 @@ test("every official building can be selected by its exact ID and name", () => {
   for (const place of places) {
     assert.equal(searchBuildings(places, place.id)[0].id, place.id);
     assert.ok(searchBuildings(places, place.name).some(row => row.id === place.id));
+  }
+});
+test("each quick-access label resolves to its campus building in both languages", () => {
+  const ids = new Set(popularDestinations.map(place => place.id));
+  assert.equal(ids.size, popularDestinations.length);
+  assert.ok(ids.size >= 8 && ids.size <= 10);
+  for (const spot of popularDestinations) {
+    for (const label of [spot.en, spot.zhParts.join("")]) {
+      assert.equal(searchBuildings(places, label)[0]?.id, spot.id, label);
+    }
   }
 });
 test("addresses, common names, departments and empty results", () => {

@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Check, MapPin, Search, X } from "lucide-react";
+import { ArrowUpRight, Check, MapPin, RotateCcw, Search, X } from "lucide-react";
 import data from "./data/buildings.json";
-import { searchBuildings, type Building } from "./buildings";
+import { popularDestinations, searchBuildings, type Building } from "./buildings";
 import { CAMPUS_MAP_URL } from "./parking";
 import { copy, type Language } from "./language";
 
 export const buildings: Building[] = data.map(row => ({
   ...row, point: [row.point[0], row.point[1]],
 }));
-const shortcuts = ["0088", "0008", "0212", buildings.find(place => place.name === "Kohl Center")?.id]
-  .map(id => buildings.find(place => place.id === id)).filter((place): place is Building => !!place);
+const shortcuts = popularDestinations.flatMap(labels => {
+  const place = buildings.find(building => building.id === labels.id);
+  return place ? [{ labels, place }] : [];
+});
 
 export default function BuildingSearch({ language, destination, onChange }: {
   language: Language;
@@ -80,10 +82,18 @@ export default function BuildingSearch({ language, destination, onChange }: {
           </ul>
         </div>
       </div>
-      <div className="destination-options" role="group" aria-label={t.shortcuts}>
-        <button type="button" aria-pressed={!destination} onClick={() => select(null)}>{t.all}</button>
-        {shortcuts.map(place => <button key={place.id} type="button" aria-pressed={destination?.id === place.id}
-          onClick={() => select(place)}>{place.name}</button>)}
+      <div className="shortcut-heading">
+        <span id="shortcut-label">{t.shortcuts}</span>
+        <button type="button" className="reset-destination" disabled={!destination && !query}
+          onClick={() => select(null)}><RotateCcw size={14} aria-hidden="true" />{t.all}</button>
+      </div>
+      <div className="destination-options" role="group" aria-labelledby="shortcut-label">
+        {shortcuts.map(({ place, labels }) => (
+          <button key={place.id} type="button" title={place.name} aria-pressed={destination?.id === place.id}
+            onClick={() => select(place)} aria-label={language === "en" ? labels.en : labels.zhParts.join("")}>
+            {language === "en" ? labels.en : labels.zhParts.map(part => <span key={part}>{part}</span>)}
+          </button>
+        ))}
       </div>
       {destination && <div className="selected-place" role="status">
         <span><strong>{destination.name}</strong>{destination.address && ` · ${destination.address}`}</span>

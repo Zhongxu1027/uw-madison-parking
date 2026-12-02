@@ -87,17 +87,32 @@ a, button, summary { outline-offset: 4px; }
 .destinations { display: flex; align-items: center; gap: 14px; padding: 0 0 21px; border-bottom: 1px solid var(--line); }
 .destination-label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .83rem; font-weight: 670; white-space: nowrap; }
 .destination-label svg { color: var(--red); }
-.destination-options { display: flex; flex-wrap: wrap; gap: 7px; }
+.shortcut-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 6px; color: var(--muted); font-size: .875rem; font-weight: 650; }
+.reset-destination { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 2px; border: 0; background: transparent; color: var(--wine); font: inherit; }
+.reset-destination:disabled { color: var(--muted); opacity: .65; cursor: default; }
+.reset-destination:hover:enabled { text-decoration: underline; text-underline-offset: 3px; }
+.destination-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
+@container (min-width: 61rem) {
+  .destination-options { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@container (max-width: 22rem) {
+  .destination-options { gap: 4px; }
+  .destination-options:lang(en) { grid-template-columns: minmax(0, 1.18fr) minmax(0, .88fr) minmax(0, 1fr) minmax(0, .94fr); }
+}
 .destination-options button {
-  min-height: 42px;
-  padding: 8px 14px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 2px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
   color: #48403c;
-  font-size: .82rem;
-  font-weight: 650;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
 }
+.destination-options button span { display: inline-block; }
 .destination-options button:hover { border-color: #c08792; background: #fff7f8; }
 .destination-options button[aria-pressed="true"] { border-color: #be7c8a; background: #f9e9ed; color: #81162b; }
 .results-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 24px 0 14px; }
@@ -169,7 +184,6 @@ a, button, summary { outline-offset: 4px; }
   .source-time { margin-top: 2px; }
   .destinations { display: block; padding-bottom: 15px; }
   .destination-label { margin-bottom: 8px; }
-  .destination-options button { min-height: 42px; padding: 7px 10px; }
   .results-heading { margin: 16px 0 11px; }
   .results-heading h2 { font-size: 1.25rem; }
   .garage-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
@@ -181,7 +195,7 @@ a, button, summary { outline-offset: 4px; }
   .refresh-note { margin-left: 8px; font-size: .68rem; }
 }
 
-.destinations { display: block; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; }
+.destinations { display: block; container-type: inline-size; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; }
 .search-heading, .selected-place { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .search-heading { margin-bottom: 10px; }
 .search-heading .destination-label { margin: 0; color: var(--ink); font-size: 1.05rem; font-weight: 750; }
@@ -201,8 +215,6 @@ a, button, summary { outline-offset: 4px; }
 .search-menu strong, .search-menu small { display: block; }
 .search-menu small { margin-top: 3px; color: var(--muted); font-size: .85rem; }
 .building-number { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .83rem; font-variant-numeric: tabular-nums; }
-.destination-options { margin-top: 12px; }
-.destination-options button { min-height: 36px; font-size: .875rem; }
 .selected-place { margin-top: 13px; color: var(--muted); font-size: .9rem; flex-wrap: wrap; }
 .selected-place strong { color: var(--ink); }
 .results-heading { flex-wrap: wrap; }
@@ -210,8 +222,6 @@ a, button, summary { outline-offset: 4px; }
 .route-links { display: flex; justify-content: flex-end; flex-wrap: wrap; column-gap: 6px; }
 @media (max-width: 660px) {
   .destinations { padding: 16px 13px; }
-  .destination-options { gap: 6px; }
-  .destination-options button { padding-inline: 9px; }
 }
 
 .header-actions { display: flex; align-items: center; gap: 18px; }
