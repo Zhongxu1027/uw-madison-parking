@@ -1,0 +1,182 @@
+[
+  {
+    "id": "campus-130",
+    "lot": "130",
+    "name": "Lot 130",
+    "address": "2003 University Bay Drive",
+    "hours": "Payment required Monday-Friday, 6 a.m.-4:30 p.m. \nLot closed 10 p.m.-4 a.m.",
+    "coordinates": [
+      -89.42963456157888,
+      43.08424304491258
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-17",
+    "lot": "17",
+    "name": "Engineering Drive Ramp (Lot 17)",
+    "address": "1525 Engineering Drive",
+    "hours": "Controlled at all times, Monday–Friday. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.41238877588917,
+      43.07173396625057
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-20",
+    "lot": "20",
+    "name": "Lot 20 Ramp",
+    "address": "1390 University Avenue",
+    "hours": "Controlled at all times, Monday–Friday. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.40877697886552,
+      43.074132364010666
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-29",
+    "lot": "29",
+    "name": "North Park Street Ramp (Lot 29)",
+    "address": "21 N. Park Street",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.40046995878218,
+      43.068441019601664
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-6",
+    "lot": "6",
+    "name": "HC White Garage (Lot 6)",
+    "address": "600 N. Park Street",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.40097709999999,
+      43.076776000538295
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-7",
+    "lot": "7",
+    "name": "Grainger Hall Garage (Lot 7)",
+    "address": "325 N. Brooks Street",
+    "hours": "Controlled at all times, Monday–Saturday. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.40223217049171,
+      43.07296291206758
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-83",
+    "lot": "83",
+    "name": "Fluno Center Garage (Lot 83)",
+    "address": "314 N. Frances Street",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.39667463302608,
+      43.07257141578445
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-75",
+    "lot": "75",
+    "name": "UW Hospital Ramp (Lot 75)",
+    "address": "610 Highland Avenue",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.43001033949413,
+      43.07634519180369
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-80",
+    "lot": "80",
+    "name": "Union South Garage (Lot 80)",
+    "address": "West Dayton Street",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.40821886062623,
+      43.07128608513488
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-76",
+    "lot": "76",
+    "name": "University Bay Drive Ramp (Lot 76)",
+    "address": "2501 University Bay Drive",
+    "hours": "Controlled at all times, Monday–Friday. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.42894743397532,
+      43.0798758613977
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-36",
+    "lot": "36",
+    "name": "Observatory Drive Ramp (Lot 36)",
+    "address": "1645 Observatory Drive",
+    "hours": "Controlled at all times, Monday–Friday. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.41412672898845,
+      43.076070036041145
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-46",
+    "lot": "46",
+    "name": "Lake & Johnson Ramp (Lot 46)",
+    "address": "301 N. Lake Street",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual base lot permit for the lot or pay at the gated exit. No visitor parking access allowed after 9 p.m.",
+    "coordinates": [
+      -89.39665554120613,
+      43.07231737657254
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-27",
+    "lot": "27",
+    "name": "Nancy Nicholas Garage (Lot 27)",
+    "address": "1330 Linden Drive",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.40967798233031,
+      43.07549465889975
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-67",
+    "lot": "67",
+    "name": "Linden Drive Ramp (Lot 67)",
+    "address": "2002 Linden Drive",
+    "hours": "Controlled at all times, 24/7. Display the necessary UW annual permit for the lot or pay at the gated exit.",
+    "coordinates": [
+      -89.41962041298996,
+      43.07600349113355
+    ],
+    "available": null
+  },
+  {
+    "id": "campus-15",
+    "lot": "15",
+    "name": "Monroe St Garage (Lot 15)",
+    "address": "Monroe Street",
+    "hours": "Controlled at all times",
+    "coordinates": [
+      -89.41063034685345,
+      43.06932722953286
+    ],
+    "available": null
+  }
+]

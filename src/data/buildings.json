@@ -1,0 +1,2686 @@
+[
+  {
+    "id": "0782",
+    "name": "1220 Capitol Court (Primate Annex)",
+    "address": "1220 Capitol Ct.",
+    "point": [
+      -89.40654551171554,
+      43.06900789442706
+    ],
+    "departments": []
+  },
+  {
+    "id": "8044",
+    "name": "1403 University Ave",
+    "address": "1403 University Ave",
+    "point": [
+      -89.40932009065118,
+      43.07312335082948
+    ],
+    "departments": [
+      "Wisconsin Entrepreneurship Hub"
+    ]
+  },
+  {
+    "id": "1095",
+    "name": "1433 Monroe St.",
+    "address": "1433 Monroe St.",
+    "point": [
+      -89.41030417161893,
+      43.06896837992531
+    ],
+    "departments": [
+      "Aerospace Studies, Department of (Air Force ROTC)"
+    ]
+  },
+  {
+    "id": "0129",
+    "name": "1610 University Ave.",
+    "address": "1610 University Ave.",
+    "point": [
+      -89.41467723396953,
+      43.07370496781386
+    ],
+    "departments": [
+      "Naval Science, Department of"
+    ]
+  },
+  {
+    "id": "0113",
+    "name": "1800 University Ave.",
+    "address": "1800 University Ave.",
+    "point": [
+      -89.416168,
+      43.07367445053822
+    ],
+    "departments": []
+  },
+  {
+    "id": "0103",
+    "name": "1910 Linden Dr.",
+    "address": "1910 Linden Dr.",
+    "point": [
+      -89.4179169,
+      43.07571845053826
+    ],
+    "departments": [
+      "Military Science, Department of (Army ROTC)"
+    ]
+  },
+  {
+    "id": "1082",
+    "name": "206 Bernard Ct.",
+    "address": "206 Bernard Ct.",
+    "point": [
+      -89.40176932709872,
+      43.07133233542349
+    ],
+    "departments": []
+  },
+  {
+    "id": "0788",
+    "name": "209 N. Brooks St.",
+    "address": "209 N. Brooks St.",
+    "point": [
+      -89.40219811777231,
+      43.0714877262729
+    ],
+    "departments": []
+  },
+  {
+    "id": "1078",
+    "name": "21 N. Park St.",
+    "address": "21 N. Park St.",
+    "point": [
+      -89.40001835655292,
+      43.06819743717501
+    ],
+    "departments": [
+      "LinkUW",
+      "Benefits (Human Resources)",
+      "Radiation Safety, Office of",
+      "University Special Student Services",
+      "Continuing Studies, Division of",
+      "Space Management Office",
+      "Teaching & Learning (Continuing Education)",
+      "Facilities Planning and Management",
+      "Environment, Health & Safety",
+      "Human Resources, Office of",
+      "Transportation Services - Satellite Office",
+      "Biological Safety, Office of",
+      "Cultural Linguistic Services",
+      "Chemical Safety, Office of",
+      "Business Services, Divison of",
+      "Retirement Association, UW-Madison",
+      "Research and Sponsored Programs",
+      "Summer Term",
+      "School for Workers",
+      "Animal Research Safety",
+      "Biological Safety Cabinets Program",
+      "Fire and Life Safety",
+      "Badger Precollege",
+      "Sustainability, Office of"
+    ]
+  },
+  {
+    "id": "1060",
+    "name": "215-217 N. Brooks St.",
+    "address": "215 N. Brooks St.",
+    "point": [
+      -89.40222402561643,
+      43.07175044763443
+    ],
+    "departments": [
+      "Indigenous Student Center"
+    ]
+  },
+  {
+    "id": "0124",
+    "name": "30 N. Mills St.",
+    "address": "30 N. Mills St.",
+    "point": [
+      -89.40454551786085,
+      43.068539090148676
+    ],
+    "departments": [
+      "Physical Plant Department"
+    ]
+  },
+  {
+    "id": "0467",
+    "name": "333 East Campus Mall",
+    "address": "333 East Campus Mall",
+    "point": [
+      -89.39873499064846,
+      43.07238842928146
+    ],
+    "departments": [
+      "UHS Mental Health Services",
+      "Enrollment Management, Division of",
+      "Greater University Tutoring Service (GUTS)",
+      "Student Information System (SIS)",
+      "Bursar's Office",
+      "Student Organizations, Leadership & Involvement, Office for",
+      "Associated Students of Madison (ASM)",
+      "Registrar, Office of",
+      "Student Financial Aid, Office of",
+      "Student Health Insurance Plan (SHIP)",
+      "Student Employment",
+      "Student Services Finance Committee",
+      "University Health Services (UHS)",
+      "WSUM Student Radio"
+    ]
+  },
+  {
+    "id": "0515A",
+    "name": "432 East Campus Mall",
+    "address": "432 East Campus Mall",
+    "point": [
+      -89.3992914044117,
+      43.074410931661596
+    ],
+    "departments": [
+      "Max Kade Institute for German-American Studies",
+      "Friends of the Max Kade Institute",
+      "Humanities, Institute for Research in the",
+      "Humanities, Center for the",
+      "Study of Upper Midwestern Cultures, Center for the",
+      "Visual Cultures, Center for the",
+      "Humanities, Center for the ",
+      "American Constitution, Center for the Study of the"
+    ]
+  },
+  {
+    "id": "0102",
+    "name": "445 Henry Mall",
+    "address": "445 Henry Mall",
+    "point": [
+      -89.40989588159957,
+      43.074261857271395
+    ],
+    "departments": [
+      "WISCIENCE",
+      "Nutrient and Pest Management Program",
+      "Phi Kappa Phi",
+      "Strategic Consulting, Office of",
+      "Water Resources Institute",
+      "Madison Teaching and Learning Excellence",
+      "Tommy G. Thompson Center on Public Leadership",
+      "Natural Resources Institute",
+      "Undergraduate Academic Awards, Office of",
+      "Teaching, Learning & Mentoring, Center for"
+    ]
+  },
+  {
+    "id": "0504",
+    "name": "45 N. Charter St.",
+    "address": "45 N. Charter St.",
+    "point": [
+      -89.4053127,
+      43.06937025053813
+    ],
+    "departments": []
+  },
+  {
+    "id": "0111",
+    "name": "502 Herrick Dr.",
+    "address": "502 Herrick Dr.",
+    "point": [
+      -89.42273644503474,
+      43.074782223766995
+    ],
+    "departments": []
+  },
+  {
+    "id": "1072",
+    "name": "702 W. Johnson St.",
+    "address": "702 West Johnson Street",
+    "point": [
+      -89.39791917800903,
+      43.07235393005751
+    ],
+    "departments": [
+      "Connections Program",
+      "McBurney Disability Resource Center",
+      "Office of  Admissions and Recruitment"
+    ]
+  },
+  {
+    "id": "8122",
+    "name": "711 State St.",
+    "address": "711 State St.",
+    "point": [
+      -89.39784488583827,
+      43.074643471129114
+    ],
+    "departments": [
+      "SuccessWorks at the College of Letters & Science",
+      "Trademark Licensing, Office of",
+      "Strategic Communication, Office of (University Book Store location)"
+    ]
+  },
+  {
+    "id": "1094",
+    "name": "724 W. Johnson St.",
+    "address": "724 W. Johnson St.",
+    "point": [
+      -89.39832322005121,
+      43.07235301827461
+    ],
+    "departments": [
+      "Student Conduct and Community Standards, Office of"
+    ]
+  },
+  {
+    "id": "0547",
+    "name": "901 University Bay Dr.",
+    "address": "901 University Bay Dr.",
+    "point": [
+      -89.4336099255249,
+      43.07545183370446
+    ],
+    "departments": []
+  },
+  {
+    "id": "0564",
+    "name": "Adams Residence Hall",
+    "address": "1520 Tripp Cir.",
+    "point": [
+      -89.4119889394122,
+      43.07788036306996
+    ],
+    "departments": []
+  },
+  {
+    "id": "0078",
+    "name": "Agricultural Bulletin Building",
+    "address": "1535 Observatory Dr.",
+    "point": [
+      -89.411607,
+      43.076331650538286
+    ],
+    "departments": [
+      "Center for Integrated Agricultural Systems (CIAS)"
+    ]
+  },
+  {
+    "id": "0072",
+    "name": "Agricultural Dean’s Residence",
+    "address": "620 Babcock Dr.",
+    "point": [
+      -89.41315052226192,
+      43.077048742440766
+    ],
+    "departments": []
+  },
+  {
+    "id": "0080",
+    "name": "Agricultural Engineering Building",
+    "address": "460 Henry Mall",
+    "point": [
+      -89.41066797297222,
+      43.074779735519655
+    ],
+    "departments": [
+      "Biological Systems Engineering, Department of"
+    ]
+  },
+  {
+    "id": "0099",
+    "name": "Agricultural Engineering Laboratory",
+    "address": "540 Elm Dr.",
+    "point": [
+      -89.41660925380751,
+      43.076134762450344
+    ],
+    "departments": []
+  },
+  {
+    "id": "0070",
+    "name": "Agricultural Hall",
+    "address": "1450 Linden Dr.",
+    "point": [
+      -89.41028421715275,
+      43.07570879386304
+    ],
+    "departments": [
+      "Agricultural and Life Sciences, College of",
+      "CALS-International Programs",
+      "Farm and Industry Short Course",
+      "Community and Environmental Sociology, Department of",
+      "Plant and Agroecosystem Sciences, Department of",
+      "Applied Population Lab",
+      "Wisconsin Agricultural and Life Sciences Alumni Association",
+      "Wisconsin Agricultural Experiment Station"
+    ]
+  },
+  {
+    "id": "1000001",
+    "name": "Alumni Hall, 1100 Delaplaine Ct.",
+    "address": "1100 Delaplaine Ct. Madison, WI 53715-1896",
+    "point": [
+      -89.40320312976839,
+      43.05811773095831
+    ],
+    "departments": []
+  },
+  {
+    "id": "1426",
+    "name": "American Family Children's Hospital",
+    "address": "1675 Highland Ave.",
+    "point": [
+      -89.43336893889301,
+      43.07682076260816
+    ],
+    "departments": []
+  },
+  {
+    "id": "0118",
+    "name": "Animal Science Building",
+    "address": "1675 Observatory Dr.",
+    "point": [
+      -89.41529900110932,
+      43.076098504071
+    ],
+    "departments": [
+      "Animal & Dairy Sciences, Department of",
+      "Center for Quantitative Cell Imaging"
+    ]
+  },
+  {
+    "id": "0020",
+    "name": "Armory and Gymnasium (Red Gym)",
+    "address": "716 Langdon St.",
+    "point": [
+      -89.39845049122404,
+      43.07631796199038
+    ],
+    "departments": [
+      "Gender and Sexuality Campus Center",
+      "Morgridge Center for Public Service",
+      "Multicultural Student Center",
+      "Posse Program",
+      "Study Abroad",
+      "University Veteran Services"
+    ]
+  },
+  {
+    "id": "0220",
+    "name": "Art Lofts",
+    "address": "111 N. Frances St.",
+    "point": [
+      -89.39535377230082,
+      43.069054868097254
+    ],
+    "departments": []
+  },
+  {
+    "id": "0584",
+    "name": "Athletics Operations Building",
+    "address": "25 N Breese Terrace",
+    "point": [
+      -89.41346871539712,
+      43.06886547330793
+    ],
+    "departments": []
+  },
+  {
+    "id": "0156",
+    "name": "Atmospheric, Oceanic and Space Sciences Building",
+    "address": "1225 W. Dayton St.",
+    "point": [
+      -89.40693445771427,
+      43.070735865297706
+    ],
+    "departments": [
+      "Cooperative Institute for Meteorological Satellite Studies",
+      "Climatic Research, Center for (CCR)",
+      "Atmospheric and Oceanic Sciences, Department of",
+      "Atmospheric, Oceanic and Space Sciences Library",
+      "Space Science and Engineering Center"
+    ]
+  },
+  {
+    "id": "0106",
+    "name": "Babcock Hall",
+    "address": "1605 Linden Dr.",
+    "point": [
+      -89.41373073371999,
+      43.07480278681978
+    ],
+    "departments": [
+      "Dairy Research, Center for",
+      "Food Science, Department of",
+      "Babcock Ice Cream"
+    ]
+  },
+  {
+    "id": "0081",
+    "name": "Bakke Recreation & Wellbeing Center",
+    "address": "1976 Observatory Dr.",
+    "point": [
+      -89.4199771844343,
+      43.077036057825275
+    ],
+    "departments": [
+      "University Recreation & Wellbeing (RecWell at Bakke)"
+    ]
+  },
+  {
+    "id": "0451B",
+    "name": "Bardeen Medical Laboratories",
+    "address": "1215 Linden Dr.",
+    "point": [
+      -89.40701767224208,
+      43.07484799905695
+    ],
+    "departments": []
+  },
+  {
+    "id": "0560",
+    "name": "Barnard Residence Hall",
+    "address": "970 University Ave.",
+    "point": [
+      -89.40222699941677,
+      43.07367782597888
+    ],
+    "departments": [
+      "Barnard Hall (Chadbourne front desk)"
+    ]
+  },
+  {
+    "id": "0050",
+    "name": "Bascom Hall",
+    "address": "500 Lincoln Dr.",
+    "point": [
+      -89.40433580443906,
+      43.07534639770641
+    ],
+    "departments": [
+      "Provost, Office of the",
+      "Graduate School",
+      "Madison Budget Office",
+      "Secretary of the Academic Staff, Office of the",
+      "Secretary of the Faculty, Office of the",
+      "Student Assistance and Support, Office of",
+      "Legal Affairs, Office of",
+      "Chancellor's Office",
+      "Employee Disability Resources",
+      "International Division",
+      "Americans with Disabilities Act (ADA) Coordinator",
+      "Peace Corps",
+      "University Committee",
+      "University Relations",
+      "Finance and Administration, Vice Chancellor for",
+      "Student Affairs",
+      "Strategic Communication, Office of (Bascom Hall location)",
+      "Compliance, Office of"
+    ]
+  },
+  {
+    "id": "0489",
+    "name": "Below Alumni Center",
+    "address": "650 N. Lake St.",
+    "point": [
+      -89.39785654280483,
+      43.076740562437884
+    ],
+    "departments": [
+      "Wisconsin Alumni Association"
+    ]
+  },
+  {
+    "id": "1239",
+    "name": "Bernie’s Place Childcare",
+    "address": "39 University Houses",
+    "point": [
+      -89.4418814388995,
+      43.08280622705524
+    ],
+    "departments": []
+  },
+  {
+    "id": "0045",
+    "name": "Biotron Laboratory",
+    "address": "2115 Observatory Dr.",
+    "point": [
+      -89.42249816853011,
+      43.075984480745525
+    ],
+    "departments": []
+  },
+  {
+    "id": "0054",
+    "name": "Birge Hall",
+    "address": "430 Lincoln Dr.",
+    "point": [
+      -89.40382960029869,
+      43.07443071706577
+    ],
+    "departments": [
+      "Botany Greenhouses/Gardens",
+      "Wisconsin State Herbarium",
+      "Biology, Department of",
+      "Newcomb Imaging Center",
+      "Botany, Center for"
+    ]
+  },
+  {
+    "id": "0033",
+    "name": "Bock Laboratories",
+    "address": "1525 Linden Dr.",
+    "point": [
+      -89.41110358870756,
+      43.074856122803986
+    ],
+    "departments": [
+      "Biomolecular Chemistry, Department of",
+      "Biophysics Degree Program",
+      "Cell and Regenerative Biology, Department of",
+      "Molecular Virology, Institute for"
+    ]
+  },
+  {
+    "id": "0452",
+    "name": "Bradley Memorial Building",
+    "address": "1225 Linden Dr.",
+    "point": [
+      -89.40755864224323,
+      43.074601893192906
+    ],
+    "departments": [
+      "Phi Beta Kappa",
+      "Religious Studies Program",
+      "Culture, History, and Environment, Center for (CHE)",
+      "L&S Student Academic Affairs",
+      "L&S Undergraduate Scholarships",
+      "L&S Academic Information Management"
+    ]
+  },
+  {
+    "id": "0506",
+    "name": "Bradley Residence Hall",
+    "address": "650 Elm Dr.",
+    "point": [
+      -89.41643740567213,
+      43.07790973063353
+    ],
+    "departments": []
+  },
+  {
+    "id": "0470",
+    "name": "Brogden Psychology Building",
+    "address": "1202 W. Johnson St.",
+    "point": [
+      -89.40621825054812,
+      43.07258389626221
+    ],
+    "departments": [
+      "Psychology, Department of"
+    ]
+  },
+  {
+    "id": "0022",
+    "name": "Camp Randall Stadium",
+    "address": "1440 Monroe St.",
+    "point": [
+      -89.41266993421341,
+      43.07003608175076
+    ],
+    "departments": [
+      "Athletics,  Division of Intercollegiate",
+      "W Club"
+    ]
+  },
+  {
+    "id": "0487",
+    "name": "Carillon Tower",
+    "address": "1160 Observatory Dr.",
+    "point": [
+      -89.4050511844085,
+      43.07611642794259
+    ],
+    "departments": []
+  },
+  {
+    "id": "0116",
+    "name": "Carl Schuman Shelter",
+    "address": "2025 Willow Dr.",
+    "point": [
+      -89.41887585,
+      43.07845545053833
+    ],
+    "departments": []
+  },
+  {
+    "id": "0565",
+    "name": "Carson Gulley Center",
+    "address": "1515 Tripp Cir.",
+    "point": [
+      -89.41134061885892,
+      43.07715570280584
+    ],
+    "departments": []
+  },
+  {
+    "id": "0121",
+    "name": "Cereal Crops Research Unit",
+    "address": "502 Walnut St",
+    "point": [
+      -89.42569166825218,
+      43.07407811208255
+    ],
+    "departments": []
+  },
+  {
+    "id": "0557",
+    "name": "Chadbourne Residence Hall",
+    "address": "420 N. Park St.",
+    "point": [
+      -89.40121067983512,
+      43.07380625427833
+    ],
+    "departments": []
+  },
+  {
+    "id": "0055",
+    "name": "Chamberlin Hall",
+    "address": "1150 University Ave.",
+    "point": [
+      -89.40544068768608,
+      43.073874885388314
+    ],
+    "departments": [
+      "Physics, Department of"
+    ]
+  },
+  {
+    "id": "0571",
+    "name": "Chamberlin House (Kronshage)",
+    "address": "665 Elm Dr.",
+    "point": [
+      -89.41536785,
+      43.07825895053832
+    ],
+    "departments": []
+  },
+  {
+    "id": "0529",
+    "name": "Charter Street Heating and Cooling Plant",
+    "address": "117 N. Charter St.",
+    "point": [
+      -89.40501983366424,
+      43.07029629018369
+    ],
+    "departments": []
+  },
+  {
+    "id": "0524",
+    "name": "Chazen Museum of Art",
+    "address": "750 University Ave",
+    "point": [
+      -89.39869345930676,
+      43.073880287326794
+    ],
+    "departments": []
+  },
+  {
+    "id": "0047",
+    "name": "Chemistry Building",
+    "address": "1101 University Ave.",
+    "point": [
+      -89.40476253837683,
+      43.07268086795938
+    ],
+    "departments": [
+      "Chemistry Information Commons",
+      "Chemistry, Department of"
+    ]
+  },
+  {
+    "id": "0555",
+    "name": "Cole Residence Hall",
+    "address": "625 Elm Dr.",
+    "point": [
+      -89.41497582918734,
+      43.07736434754442
+    ],
+    "departments": []
+  },
+  {
+    "id": "0155",
+    "name": "Computer Sciences",
+    "address": "1210 W. Dayton St.",
+    "point": [
+      -89.40672926189517,
+      43.07147417619353
+    ],
+    "departments": [
+      "Environmental Studies, Nelson Institute for",
+      "Testing & Evaluation Services (T&E): Dayton St. Testing Lab",
+      "UW-Madison Information Technology (formerly DoIT)",
+      "Geography, Department of",
+      "Map Library, Robinson, Arthur H.",
+      "State Cartographer's Office",
+      "UW Cartography Lab",
+      "Learn@UW (Academic Technology)",
+      "Nelson Institute for Environmental Studies"
+    ]
+  },
+  {
+    "id": "0574C",
+    "name": "Conover House (Kronshage)",
+    "address": "1650 Kronshage Dr.",
+    "point": [
+      -89.41468332707188,
+      43.078117797546874
+    ],
+    "departments": []
+  },
+  {
+    "id": "0544",
+    "name": "Conrad A. Elvehjem Building",
+    "address": "800 University Ave.",
+    "point": [
+      -89.39942313794744,
+      43.07390494123385
+    ],
+    "departments": [
+      "Chazen Museum of Art",
+      "Kohler Art Library",
+      "Art History, Department of"
+    ]
+  },
+  {
+    "id": "0206",
+    "name": "D.C. Smith Greenhouse",
+    "address": "465 Babcock Dr.",
+    "point": [
+      -89.41250065429777,
+      43.07480622551721
+    ],
+    "departments": []
+  },
+  {
+    "id": "0105",
+    "name": "Dairy Barn",
+    "address": "1915 Linden Dr. ",
+    "point": [
+      -89.41844749308625,
+      43.074636421065236
+    ],
+    "departments": []
+  },
+  {
+    "id": "0092",
+    "name": "Dairy Cattle Center",
+    "address": "1815 Linden Dr. ",
+    "point": [
+      -89.41712487490445,
+      43.07485441640031
+    ],
+    "departments": []
+  },
+  {
+    "id": "0567",
+    "name": "Dejope Residence Hall",
+    "address": "640 Elm Drive",
+    "point": [
+      -89.41776736230737,
+      43.07775001972469
+    ],
+    "departments": []
+  },
+  {
+    "id": "0204",
+    "name": "DeLuca Biochemical Sciences Building",
+    "address": "440 Henry Mall",
+    "point": [
+      -89.4110337868432,
+      43.07431504243989
+    ],
+    "departments": []
+  },
+  {
+    "id": "0084",
+    "name": "DeLuca Biochemistry Building",
+    "address": "420 Henry Mall",
+    "point": [
+      -89.41089430017848,
+      43.07383365962344
+    ],
+    "departments": [
+      "Biotechnology Training Program"
+    ]
+  },
+  {
+    "id": "0205",
+    "name": "DeLuca Biochemistry Laboratories",
+    "address": "433 Babcock Dr.",
+    "point": [
+      -89.4119811677512,
+      43.07416460638911
+    ],
+    "departments": [
+      "Biochemistry, Department of"
+    ]
+  },
+  {
+    "id": "0212",
+    "name": "Discovery Building",
+    "address": "330 N. Orchard",
+    "point": [
+      -89.40805701855004,
+      43.072904799859515
+    ],
+    "departments": [
+      "Wisconsin Institute for Discovery",
+      "Morgridge Institute for Research"
+    ]
+  },
+  {
+    "id": "1299",
+    "name": "Eagle Heights Community Center",
+    "address": "611 Eagle Heights",
+    "point": [
+      -89.4364788396689,
+      43.08833495134627
+    ],
+    "departments": [
+      "Office of Child Care and Family Resources",
+      "Eagle’s Wing Child Care",
+      "University Apartments Office"
+    ]
+  },
+  {
+    "id": "0400",
+    "name": "Education Building",
+    "address": "1000 Bascom Mall",
+    "point": [
+      -89.40228182049746,
+      43.075747811368835
+    ],
+    "departments": [
+      "Counseling Psychology (Graduate Department)",
+      "Educational Leadership  Policy Analysis, Department of",
+      "Educational Psychology, Department of",
+      "Education, School of",
+      "Kinesiology",
+      "Rehabilitation Psychology and Special Education, Department of "
+    ]
+  },
+  {
+    "id": "0154",
+    "name": "Educational Sciences",
+    "address": "1025 W. Johnson St.",
+    "point": [
+      -89.40328789229113,
+      43.07183249640019
+    ],
+    "departments": [
+      "Testing & Evaluation Services (T&E): Main Office",
+      "Testing & Evaluation Services (T&E): Johnson St. Testing Lab",
+      "Delta Program in Research, Teaching, and Learning",
+      "Career Center, School of Education",
+      "Interdisciplinary Training Program in Education Sciences",
+      "Multicultural Student Achievement Network (MSAN)",
+      "UW Center for Placement Testing",
+      "WIDA",
+      "Wisconsin Center for Education Research (WCER)"
+    ]
+  },
+  {
+    "id": "0481",
+    "name": "Engineering Centers Building",
+    "address": "1550 Engineering Dr.",
+    "point": [
+      -89.41341764133341,
+      43.072728717607276
+    ],
+    "departments": [
+      "Grainger Engineering Design Innovation Lab",
+      "Office of Corporate Relations, College of Engineering",
+      "Biomedical Engineering, Department of"
+    ]
+  },
+  {
+    "id": "0408",
+    "name": "Engineering Hall",
+    "address": "1415 Engineering Dr.",
+    "point": [
+      -89.41032548902132,
+      43.0717750222946
+    ],
+    "departments": [
+      "Engineering Student Development (ESD)",
+      "Chemical and Biological Engineering, Department of",
+      "Civil and Environmental Engineering, Department of",
+      "Electrical and Computer Engineering, Department of",
+      "Engineering Career Services",
+      "Engineering, College of",
+      "Geological Engineering",
+      "Nanoscale Science and Engineering Center",
+      "Wisconsin Traffic Operations and Safety Laboratory (TOPS Lab)"
+    ]
+  },
+  {
+    "id": "0762",
+    "name": "Engineering Research Building",
+    "address": "1500 Engineering Dr.",
+    "point": [
+      -89.41162469216303,
+      43.072608761834815
+    ],
+    "departments": [
+      "Plasma Theory and Computation, Center for",
+      "Engineering Mechanics and Astronautics Program",
+      "Fusion Technology Institute",
+      "Nuclear Engineering & Engineering Physics, Department of",
+      "Engine Research Center",
+      "American Nuclear Society, Student Chapter"
+    ]
+  },
+  {
+    "id": "0549",
+    "name": "Environmental Health and Safety Building",
+    "address": "30 East Campus Mall",
+    "point": [
+      -89.39967194451924,
+      43.06885266728973
+    ],
+    "departments": []
+  },
+  {
+    "id": "0479",
+    "name": "Enzyme Institute",
+    "address": "1710 University Ave.",
+    "point": [
+      -89.41539527386477,
+      43.07376203112649
+    ],
+    "departments": [
+      "Enzyme Research, Institute for",
+      "Research Animal Resources Center",
+      "Sustainability and the Global Environment, Nelson Institute Center for (SAGE)"
+    ]
+  },
+  {
+    "id": "0500",
+    "name": "Extension Building",
+    "address": "432 N. Lake St.",
+    "point": [
+      -89.39789677222102,
+      43.07422286554876
+    ],
+    "departments": []
+  },
+  {
+    "id": "0029",
+    "name": "Field House",
+    "address": "1450 Monroe St.",
+    "point": [
+      -89.41268064539531,
+      43.068635067625884
+    ],
+    "departments": []
+  },
+  {
+    "id": "1077",
+    "name": "Fleet and Service Garage",
+    "address": "27 N. Charter St.",
+    "point": [
+      -89.40531835673217,
+      43.068873266378745
+    ],
+    "departments": [
+      "Car Fleet",
+      "Automotive Garage (Repair)"
+    ]
+  },
+  {
+    "id": "0139",
+    "name": "Fluno Center For Executive Education",
+    "address": "601 University Ave.",
+    "point": [
+      -89.39655032711285,
+      43.07287969496379
+    ],
+    "departments": [
+      "Fluno Center Executive Education",
+      "Solid and Hazardous Waste Education Center",
+      "UW E-Business Consortium"
+    ]
+  },
+  {
+    "id": "0036",
+    "name": "Forest Products Laboratory",
+    "address": "One Gifford Pinchot Dr.",
+    "point": [
+      -89.42745369516626,
+      43.07499979394272
+    ],
+    "departments": [
+      "Forest Products Lab"
+    ]
+  },
+  {
+    "id": "0082",
+    "name": "Genetics-Biotechnology Center Building",
+    "address": "425 Henry Mall",
+    "point": [
+      -89.40937813352107,
+      43.07382219127579
+    ],
+    "departments": [
+      "Genomic Science Innovation, Center for",
+      "Medical Genetics, Department of",
+      "Biotechnology Center"
+    ]
+  },
+  {
+    "id": "0569",
+    "name": "Gilman House (Kronshage)",
+    "address": "1610 Kronshage Dr.",
+    "point": [
+      -89.41296249999999,
+      43.07806380053831
+    ],
+    "departments": []
+  },
+  {
+    "id": "0175",
+    "name": "Goodman Softball Complex",
+    "address": "2415 University Bay Dr.",
+    "point": [
+      -89.42945360238929,
+      43.08117282227961
+    ],
+    "departments": []
+  },
+  {
+    "id": "0508",
+    "name": "Goodnight Hall",
+    "address": "1975 Willow Dr.",
+    "point": [
+      -89.41868933155772,
+      43.07884163047381
+    ],
+    "departments": [
+      "Communication Sciences and Disorders",
+      "UW Speech and Hearing Clinic",
+      "Aquatic Sciences Center",
+      "Sea Grant Institute",
+      "Wisconsin’s Water Library"
+    ]
+  },
+  {
+    "id": "1249",
+    "name": "Gordon Dining and Event Center",
+    "address": "770 W. Dayton St.",
+    "point": [
+      -89.39836323641278,
+      43.07121066456369
+    ],
+    "departments": []
+  },
+  {
+    "id": "0140",
+    "name": "Grainger Hall",
+    "address": "975 University Ave.",
+    "point": [
+      -89.40156601661423,
+      43.07271207889702
+    ],
+    "departments": [
+      "Accounting and Information Systems, Department of",
+      "Risk and Insurance, Department of",
+      "Finance, Investment and Banking, Department of",
+      "Management and Human Resources, Department of",
+      "Marketing, Department of",
+      "Bolz Center for Arts Administration",
+      "Operations and Information Management, Department of",
+      "Real Estate and Urban Land Economics, Department of",
+      "Small Business Development Center",
+      "Weinert Center for Entrepreneurship",
+      "Wisconsin School of Business",
+      "Business Communication, Department of"
+    ]
+  },
+  {
+    "id": "0585",
+    "name": "Hamel Music Center",
+    "address": "740 University Ave",
+    "point": [
+      -89.39797933784381,
+      43.073664625559154
+    ],
+    "departments": []
+  },
+  {
+    "id": "0094",
+    "name": "Hanson Biomedical Sciences Building",
+    "address": "1656 Linden Dr.",
+    "point": [
+      -89.41496867691592,
+      43.07573166496254
+    ],
+    "departments": [
+      "Comparative Biomedical Sciences Graduate Program"
+    ]
+  },
+  {
+    "id": "0527",
+    "name": "Harlow Primate Lab",
+    "address": "22 N. Charter St.",
+    "point": [
+      -89.4061710136316,
+      43.06857149111629
+    ],
+    "departments": []
+  },
+  {
+    "id": "0483",
+    "name": "Hasler Laboratory of Limnology",
+    "address": "680 N. Park St.",
+    "point": [
+      -89.40296702882381,
+      43.077246316013834
+    ],
+    "departments": [
+      "Center for Limnology"
+    ]
+  },
+  {
+    "id": "1480",
+    "name": "Health Sciences Learning Center",
+    "address": "750 Highland Ave.",
+    "point": [
+      -89.43025562106574,
+      43.077531159841286
+    ],
+    "departments": [
+      "Interprofessional Continuing Education Partnership (ICEP)",
+      "Media Solutions",
+      "Clinical Research Unit (CRU)",
+      "Ebling Library",
+      "Institute for Clinical and Translational Research (ICTR)",
+      "Wisconsin Medical Alumni Association",
+      "Physician Assistant Program",
+      "School of Medicine and Public Health",
+      "Wisconsin Partnership Program"
+    ]
+  },
+  {
+    "id": "0018",
+    "name": "Helen C. White Hall",
+    "address": "600 N. Park St.",
+    "point": [
+      -89.40134662074041,
+      43.076696908922145
+    ],
+    "departments": [
+      "College Library",
+      "Creative Writing, Program in",
+      "English, Department of",
+      "Global English Language Learning and Teaching Program",
+      "History of Print and Digital Culture, Center for the",
+      "Philosophy, Department of",
+      "Planning and Landscape Architecture, Department of",
+      "Writing Center"
+    ]
+  },
+  {
+    "id": "0077",
+    "name": "Hiram Smith Annex",
+    "address": "1555 Observatory Dr.",
+    "point": [
+      -89.4112926811093,
+      43.075991956175805
+    ],
+    "departments": [
+      "Soil and Environmental Sciences"
+    ]
+  },
+  {
+    "id": "0076",
+    "name": "Hiram Smith Hall",
+    "address": "1545 Observatory Dr.",
+    "point": [
+      -89.4115708298298,
+      43.07599365408496
+    ],
+    "departments": [
+      "Life Sciences Communication, Department of"
+    ]
+  },
+  {
+    "id": "0574H",
+    "name": "Holt Center (Kronshage)",
+    "address": "1650 Kronshage Dr.",
+    "point": [
+      -89.41442379330158,
+      43.07780565355987
+    ],
+    "departments": []
+  },
+  {
+    "id": "0095",
+    "name": "Horse Barn",
+    "address": "520 Elm Dr.",
+    "point": [
+      -89.41612284428105,
+      43.075395405116616
+    ],
+    "departments": []
+  },
+  {
+    "id": "0087B",
+    "name": "Horticulture",
+    "address": "1575 Linden Dr.",
+    "point": [
+      -89.41200491462968,
+      43.07474717265682
+    ],
+    "departments": []
+  },
+  {
+    "id": "0136",
+    "name": "Humphrey House (Kronshage)",
+    "address": "640 Babcock Dr.",
+    "point": [
+      -89.4129639,
+      43.07750375053831
+    ],
+    "departments": []
+  },
+  {
+    "id": "0056",
+    "name": "Ingraham Hall",
+    "address": "1155 Observatory Dr.",
+    "point": [
+      -89.40536604421118,
+      43.07548942359363
+    ],
+    "departments": [
+      "South Asia, Center for",
+      "Southeast Asian Studies, Center for",
+      "American Indian & Indigenous Studies",
+      "Cross-College Advising Service (CCAS)",
+      "East Asian Studies, Center for",
+      "Career Exploration Center",
+      "International Studies Major",
+      "Latin American, Caribbean and Iberian Studies Program (LACIS)",
+      "Middle East Studies Program",
+      "German & European Studies, Center for",
+      "Asian American Studies",
+      "European Studies, Center for",
+      "Russia, East Europe,  Central Asia, Center for (CREECA)",
+      "L&S Academic Advising Services",
+      "L&S Undergraduate Academic Deans’ Services",
+      "Institute for Regional and International Studies (IRIS)",
+      "Southeast Asian Language Council, The",
+      "Wisconsin International Scholars Program",
+      "Academic & Career Success, Office of",
+      "Educational Opportunity, Center for",
+      "First-Year Interest Groups Program"
+    ]
+  },
+  {
+    "id": "0401",
+    "name": "Integrative Biology Research Building",
+    "address": "1117 W. Johnson St.",
+    "point": [
+      -89.4050251,
+      43.07182750053819
+    ],
+    "departments": [
+      "Biology, Department of"
+    ]
+  },
+  {
+    "id": "0572",
+    "name": "Jones House (Kronshage)",
+    "address": "655 Elm Dr.",
+    "point": [
+      -89.41570030000001,
+      43.078015500538314
+    ],
+    "departments": []
+  },
+  {
+    "id": "0137",
+    "name": "Jorns House (Kronshage)",
+    "address": "650 Babcock Dr.",
+    "point": [
+      -89.41332559999996,
+      43.077726000538306
+    ],
+    "departments": []
+  },
+  {
+    "id": "2302",
+    "name": "Kellner Family Athletic Center",
+    "address": "1430 Monroe St.",
+    "point": [
+      -89.41099373969375,
+      43.06985375894025
+    ],
+    "departments": [
+      "Camp Randall Fitness Center"
+    ]
+  },
+  {
+    "id": "0460",
+    "name": "Kellner Hall",
+    "address": "1440 Monroe St.",
+    "point": [
+      -89.41201827064222,
+      43.06897907644213
+    ],
+    "departments": []
+  },
+  {
+    "id": "0074A",
+    "name": "King Hall",
+    "address": "1475 Observatory Dr.",
+    "point": [
+      -89.41086054664571,
+      43.07629928937729
+    ],
+    "departments": []
+  },
+  {
+    "id": "0227",
+    "name": "LaBahn Arena",
+    "address": "105 East Campus Mall ",
+    "point": [
+      -89.39863170044868,
+      43.069797988496326
+    ],
+    "departments": []
+  },
+  {
+    "id": "0032",
+    "name": "Lathrop Hall",
+    "address": "1050 University Ave.",
+    "point": [
+      -89.40301673496198,
+      43.07369127109724
+    ],
+    "departments": [
+      "Dance Department",
+      "Arts, Division of the"
+    ]
+  },
+  {
+    "id": "0430",
+    "name": "Law Building",
+    "address": "975 Bascom Mall",
+    "point": [
+      -89.40227888466082,
+      43.07455253245244
+    ],
+    "departments": [
+      "Law School",
+      "East Asian Legal Studies Center",
+      "Global Legal Studies Center",
+      "Great Lakes Indigenous Law Center",
+      "Legal Studies, Institute for",
+      "UW Law Library",
+      "Frank J. Remington Center"
+    ]
+  },
+  {
+    "id": "0576",
+    "name": "Leopold Residence Hall",
+    "address": "1635 Kronshage Dr.",
+    "point": [
+      -89.41404986450995,
+      43.07752024504238
+    ],
+    "departments": []
+  },
+  {
+    "id": "1069",
+    "name": "Levy Hall, Irving & Dorothy",
+    "address": "232 N Park St",
+    "point": [
+      -89.40157140397665,
+      43.07179261568193
+    ],
+    "departments": [
+      "African American Studies, Department of",
+      "Chicanx/e & Latinx/e Studies",
+      "History, Department of",
+      "Mosse/Weinstein Center for Jewish Studies",
+      "Research on Gender and Women, Center for"
+    ]
+  },
+  {
+    "id": "0115",
+    "name": "Livestock Laboratory",
+    "address": "1810 Linden Dr.",
+    "point": [
+      -89.41687817674551,
+      43.0757527556579
+    ],
+    "departments": [
+      "Livestock Laboratory"
+    ]
+  },
+  {
+    "id": "0502",
+    "name": "Lowell Center",
+    "address": "610 Langdon St.",
+    "point": [
+      -89.3958111338856,
+      43.07626741285504
+    ],
+    "departments": []
+  },
+  {
+    "id": "0570",
+    "name": "Mack House (Kronshage)",
+    "address": "1630 Kronshage Dr.",
+    "point": [
+      -89.41345422499901,
+      43.077992048578324
+    ],
+    "departments": []
+  },
+  {
+    "id": "0520",
+    "name": "Materials Science and Engineering Building",
+    "address": "1509 University Ave.",
+    "point": [
+      -89.41128478463715,
+      43.073001015305316
+    ],
+    "departments": [
+      "Materials Science and Engineering, Department of",
+      "Materials Research Science and Engineering Center",
+      "Wisconsin Centers for Nanoscale Technology"
+    ]
+  },
+  {
+    "id": "0468",
+    "name": "McArdle Building",
+    "address": "447 Lorch St.",
+    "point": [
+      -89.40893869614477,
+      43.07443293674064
+    ],
+    "departments": []
+  },
+  {
+    "id": "0249",
+    "name": "Meat Microbiology Lab",
+    "address": "1932 Linden Dr.",
+    "point": [
+      -89.41891949492599,
+      43.075854055112224
+    ],
+    "departments": []
+  },
+  {
+    "id": "0149",
+    "name": "Meat Science & Animal Biologics Discovery",
+    "address": "1933 Observatory Dr",
+    "point": [
+      -89.41867733928353,
+      43.076049539170754
+    ],
+    "departments": [
+      "Bucky’s Varsity Meats",
+      "Meat Science & Animal Biologics Discovery"
+    ]
+  },
+  {
+    "id": "0123",
+    "name": "Meat Science and Muscle Biology Lab",
+    "address": "1805 Linden Dr.",
+    "point": [
+      -89.41642978530966,
+      43.07452169136612
+    ],
+    "departments": []
+  },
+  {
+    "id": "0407",
+    "name": "Mechanical Engineering Building",
+    "address": "1513 University Ave.",
+    "point": [
+      -89.41244870446849,
+      43.07277068567592
+    ],
+    "departments": [
+      "Human Performance and Risk Analysis, Center for",
+      "Industrial and Systems Engineering, Department of",
+      "Mechanical Engineering, Department of",
+      "Nuclear Reactor Lab",
+      "Polymer Engineering Center (PEC)",
+      "Program for Engineering Communication"
+    ]
+  },
+  {
+    "id": "0451C",
+    "name": "Medical Sciences",
+    "address": "1215 Linden Dr.",
+    "point": [
+      -89.40660655216718,
+      43.074800013152554
+    ],
+    "departments": []
+  },
+  {
+    "id": "0450",
+    "name": "Medical Sciences Center",
+    "address": "1300 University Ave.",
+    "point": [
+      -89.407275161282,
+      43.07394862601924
+    ],
+    "departments": [
+      "Chemistry Learning Center",
+      "General Internal Medicine (Department of Medicine)",
+      "Institute on Aging",
+      "Medical History & Bioethics, Department of",
+      "Pharmacology and Toxicology, Department of",
+      "REACH Program",
+      "Molecular & Environmental Toxicology Center"
+    ]
+  },
+  {
+    "id": "0035",
+    "name": "Meiklejohn House",
+    "address": "228 N. Charter St.",
+    "point": [
+      -89.40595273721996,
+      43.071997299595274
+    ],
+    "departments": [
+      "Integrated Liberal Studies Program (ILS)"
+    ]
+  },
+  {
+    "id": "0015",
+    "name": "Memorial Library",
+    "address": "728 State St.",
+    "point": [
+      -89.3979786545855,
+      43.075361560608634
+    ],
+    "departments": [
+      "Mills Music Library",
+      "Memorial Library",
+      "UW-Madison Libraries",
+      "University of Wisconsin Press",
+      "Wisconsin TechSearch",
+      "Special Collections"
+    ]
+  },
+  {
+    "id": "0008",
+    "name": "Memorial Union",
+    "address": "800 Langdon St.",
+    "point": [
+      -89.39991444943722,
+      43.076421006278224
+    ],
+    "departments": [
+      "Wisconsin Union Theater",
+      "The Wisconsin Union (Memorial Union)"
+    ]
+  },
+  {
+    "id": "0575",
+    "name": "Merit Residence Hall",
+    "address": "919 W. Dayton St.",
+    "point": [
+      -89.40142974354197,
+      43.07075343657847
+    ],
+    "departments": []
+  },
+  {
+    "id": "0060",
+    "name": "Microbial Sciences",
+    "address": "1550 Linden Dr.",
+    "point": [
+      -89.41198389684384,
+      43.075747824829655
+    ],
+    "departments": [
+      "Food Research Institute",
+      "Medical Microbiology and Immunology, Department of",
+      "Microbiology Doctoral Training Program",
+      "Bacteriology, Department of"
+    ]
+  },
+  {
+    "id": "0455",
+    "name": "Middleton Building",
+    "address": "1305 Linden Dr.",
+    "point": [
+      -89.408199,
+      43.07478605053824
+    ],
+    "departments": [
+      "SOAR (Student Orientation, Advising and Registration) Program",
+      "Transfer Transition Program",
+      "Student Transition and Family Engagement, Office of",
+      "Parent Program",
+      "PEOPLE Program",
+      "Wisconsin Welcome Program",
+      "DoIT Academic Technology",
+      "Pre-Health Advising, Center for",
+      "Pre-Law Advising, Center for"
+    ]
+  },
+  {
+    "id": "0087A",
+    "name": "Moore Hall - Agronomy",
+    "address": "1575 Linden Dr.",
+    "point": [
+      -89.41160982479146,
+      43.07473492455007
+    ],
+    "departments": [
+      "Agroecology Program"
+    ]
+  },
+  {
+    "id": "0215",
+    "name": "Morgridge Hall",
+    "address": "1205 University Avenue",
+    "point": [
+      -89.4067958598904,
+      43.07283433199304
+    ],
+    "departments": [
+      "Biostatistics and Medical Informatics",
+      "The Information School",
+      "Computer Sciences, Department of",
+      "Statistics, Department of",
+      "College of Computing, Data & AI Library",
+      "Data Science Institute",
+      "Center for High Throughput Computing",
+      "Computing & Artificial Intelligence, College of"
+    ]
+  },
+  {
+    "id": "0469",
+    "name": "Mosse Humanities Building",
+    "address": "455 N. Park St.",
+    "point": [
+      -89.4000552245385,
+      43.074172265595365
+    ],
+    "departments": [
+      "Lubar Institute for the Study of the Abrahamic Religions",
+      "Medieval Studies Program",
+      "Art, Department of",
+      "Music, School of",
+      "Mills Concert Hall",
+      "Mayrent Institute for Yiddish Culture"
+    ]
+  },
+  {
+    "id": "0485",
+    "name": "Music Hall",
+    "address": "925 Bascom Mall",
+    "point": [
+      -89.40138038145126,
+      43.07462310866844
+    ],
+    "departments": []
+  },
+  {
+    "id": "0085",
+    "name": "Nancy Nicholas Hall",
+    "address": "1300 Linden Dr.",
+    "point": [
+      -89.40876992940423,
+      43.07571591385996
+    ],
+    "departments": [
+      "Consumer Science, Department of",
+      "Civil Society & Community Studies, Department of",
+      "Ruth Davis Design Gallery",
+      "Design Studies, Department of",
+      "Helen Louise Allen Textile Collection",
+      "Human Development and Family Studies, Department of",
+      "Human Ecology, School of"
+    ]
+  },
+  {
+    "id": "0026",
+    "name": "Nicholas Recreation Center",
+    "address": "797 W Dayton St",
+    "point": [
+      -89.39826565824161,
+      43.07053495954789
+    ],
+    "departments": [
+      "University Recreation & Wellbeing (RecWell at the Nick)"
+    ]
+  },
+  {
+    "id": "0226",
+    "name": "Nicholas-Johnson Pavilion and Plaza",
+    "address": "601 W. Dayton St.",
+    "point": [
+      -89.39793238954405,
+      43.06936914752775
+    ],
+    "departments": []
+  },
+  {
+    "id": "0038",
+    "name": "Nielsen Tennis Stadium",
+    "address": "1000 Highland Ave.",
+    "point": [
+      -89.43027681853992,
+      43.07962774985195
+    ],
+    "departments": []
+  },
+  {
+    "id": "0402",
+    "name": "Noland Hall",
+    "address": "250 N. Mills St.",
+    "point": [
+      -89.40453632517186,
+      43.07153122673736
+    ],
+    "departments": [
+      "Biology, Department of"
+    ]
+  },
+  {
+    "id": "0052",
+    "name": "North Hall",
+    "address": "1050 Bascom Mall",
+    "point": [
+      -89.4029412368243,
+      43.075693344290265
+    ],
+    "departments": [
+      "Political Science, Department of"
+    ]
+  },
+  {
+    "id": "0449",
+    "name": "Nutritional Sciences",
+    "address": "1415 Linden Dr.",
+    "point": [
+      -89.40892800625295,
+      43.07481936455
+    ],
+    "departments": [
+      "Nutritional Sciences, Department of"
+    ]
+  },
+  {
+    "id": "0512",
+    "name": "Observatory Hill Office Building",
+    "address": "1225 Observatory Dr.",
+    "point": [
+      -89.40763069487423,
+      43.076219510952704
+    ],
+    "departments": [
+      "La Follette School of Public Affairs"
+    ]
+  },
+  {
+    "id": "1243",
+    "name": "Ogg Residence Hall",
+    "address": "835 W. Dayton St.",
+    "point": [
+      -89.40002924881604,
+      43.070536335080945
+    ],
+    "departments": []
+  },
+  {
+    "id": "0507",
+    "name": "Phillips Residence Hall",
+    "address": "1950 Willow Dr.",
+    "point": [
+      -89.4179873011807,
+      43.07855215848702
+    ],
+    "departments": []
+  },
+  {
+    "id": "0087C",
+    "name": "Plant Sciences",
+    "address": "1575 Linden Dr.",
+    "point": [
+      -89.41222681176704,
+      43.07457058491305
+    ],
+    "departments": []
+  },
+  {
+    "id": "0550",
+    "name": "Police and Security Facility",
+    "address": "1429 Monroe St.",
+    "point": [
+      -89.40995672242492,
+      43.069150297506404
+    ],
+    "departments": [
+      "Police Department, UW (UWPD)"
+    ]
+  },
+  {
+    "id": "0172",
+    "name": "Porter Boathouse",
+    "address": "680 Babcock Dr.",
+    "point": [
+      -89.41248671661033,
+      43.078307025426994
+    ],
+    "departments": []
+  },
+  {
+    "id": "0110",
+    "name": "Poultry Research Laboratory",
+    "address": "1925 Observatory Dr.",
+    "point": [
+      -89.41791911193357,
+      43.076116220022
+    ],
+    "departments": []
+  },
+  {
+    "id": "0006",
+    "name": "Pyle Center",
+    "address": "702 Langdon St.",
+    "point": [
+      -89.39778056817491,
+      43.076272112872935
+    ],
+    "departments": [
+      "International Faculty and Staff Services",
+      "International Student Services",
+      "UW–Madison Conference Centers, Pyle Center"
+    ]
+  },
+  {
+    "id": "0405",
+    "name": "Radio Hall",
+    "address": "975 Observatory Dr.",
+    "point": [
+      -89.40161234838739,
+      43.07598113614737
+    ],
+    "departments": []
+  },
+  {
+    "id": "0034",
+    "name": "Rennebohm Hall",
+    "address": "777 Highland Ave.",
+    "point": [
+      -89.42818033412811,
+      43.07848475884766
+    ],
+    "departments": [
+      "American Institute of the History of Pharmacy",
+      "Pharmacy, School of",
+      "Sonderegger Research Center"
+    ]
+  },
+  {
+    "id": "0562",
+    "name": "Rheta’s Market",
+    "address": "970 University Ave.",
+    "point": [
+      -89.40189342733849,
+      43.073942431825145
+    ],
+    "departments": []
+  },
+  {
+    "id": "0114",
+    "name": "Russell Laboratories",
+    "address": "1630 Linden Dr.",
+    "point": [
+      -89.4135833554534,
+      43.075485580515924
+    ],
+    "departments": [
+      "Plant Pathology, Department of",
+      "Forest and Wildlife Ecology, Department. of",
+      "Entomology, Department of"
+    ]
+  },
+  {
+    "id": "0158",
+    "name": "Rust-Schreiner Hall",
+    "address": "115 N. Orchard St.",
+    "point": [
+      -89.40697507060902,
+      43.07032844945721
+    ],
+    "departments": []
+  },
+  {
+    "id": "0453",
+    "name": "School of Social Work Building",
+    "address": "1350 University Ave.",
+    "point": [
+      -89.40820534127505,
+      43.074312628453825
+    ],
+    "departments": [
+      "Sandra Rosenbaum School of Social Work"
+    ]
+  },
+  {
+    "id": "0053",
+    "name": "Science Hall",
+    "address": "550 N. Park St.",
+    "point": [
+      -89.40112082943268,
+      43.07587034344111
+    ],
+    "departments": []
+  },
+  {
+    "id": "1245",
+    "name": "Sellery Residence Hall",
+    "address": "821 W. Johnson St.",
+    "point": [
+      -89.40000895469616,
+      43.07164463190376
+    ],
+    "departments": []
+  },
+  {
+    "id": "0451A",
+    "name": "Service Memorial Institute",
+    "address": "470 N. Charter St.",
+    "point": [
+      -89.40691337438955,
+      43.074434936680696
+    ],
+    "departments": []
+  },
+  {
+    "id": "0046",
+    "name": "Sewell Social Sciences",
+    "address": "1180 Observatory Dr.",
+    "point": [
+      -89.40525869993579,
+      43.076528947135394
+    ],
+    "departments": [
+      "Anthropology, Department of",
+      "High Road Strategy Center",
+      "Demography and Ecology, Center for",
+      "Economics, Department of",
+      "Havens Wright Center for Social Justice",
+      "Institute for Research on Poverty",
+      "Legal Studies Program",
+      "Social Science Computing Core",
+      "Sociology, Department of",
+      "Demography of Health and Aging, Center for"
+    ]
+  },
+  {
+    "id": "0574S",
+    "name": "Showerman House (Kronshage)",
+    "address": "1650 Kronshage Dr.",
+    "point": [
+      -89.41414108773509,
+      43.07812065705215
+    ],
+    "departments": []
+  },
+  {
+    "id": "0044",
+    "name": "Signe Skott Cooper Hall",
+    "address": "701 Highland Ave",
+    "point": [
+      -89.42805964352885,
+      43.07752145214933
+    ],
+    "departments": [
+      "Nursing, School of"
+    ]
+  },
+  {
+    "id": "0558",
+    "name": "Slichter Residence Hall",
+    "address": "625 Babcock Dr.",
+    "point": [
+      -89.41220813731039,
+      43.07712886046986
+    ],
+    "departments": [
+      "Conference & Event Services (University Housing)",
+      "University Housing"
+    ]
+  },
+  {
+    "id": "1079",
+    "name": "Smith Residence Hall",
+    "address": "35 N. Park St.",
+    "point": [
+      -89.40039268946671,
+      43.06903738975022
+    ],
+    "departments": []
+  },
+  {
+    "id": "0074B",
+    "name": "Soils Building",
+    "address": "1525 Observatory Dr.",
+    "point": [
+      -89.41129383474136,
+      43.076517275447486
+    ],
+    "departments": []
+  },
+  {
+    "id": "0051",
+    "name": "South Hall",
+    "address": "1055 Bascom Mall",
+    "point": [
+      -89.4031239977674,
+      43.07479565246634
+    ],
+    "departments": [
+      "Letters  & Science, College of",
+      "Constellations Program"
+    ]
+  },
+  {
+    "id": "0079",
+    "name": "Steenbock Library",
+    "address": "550 Babcock Dr.",
+    "point": [
+      -89.41336793404993,
+      43.07611022967858
+    ],
+    "departments": [
+      "University Archives and Records Management Services (ARMS)",
+      "Steenbock Library"
+    ]
+  },
+  {
+    "id": "0057",
+    "name": "Sterling Hall",
+    "address": "475 N. Charter St.",
+    "point": [
+      -89.40557233311937,
+      43.07454356672807
+    ],
+    "departments": [
+      "Gender and Women's Studies",
+      "Astronomy, Department of",
+      "Survey Center, UW",
+      "La Follette School of Public Affairs"
+    ]
+  },
+  {
+    "id": "0090",
+    "name": "Stock Pavilion",
+    "address": "1675 Linden Dr.",
+    "point": [
+      -89.4151502420585,
+      43.074836549122026
+    ],
+    "departments": []
+  },
+  {
+    "id": "0476",
+    "name": "Stovall Building (Wisconsin State Laboratory of Hygiene)",
+    "address": "465 Henry Mall",
+    "point": [
+      -89.40983902923368,
+      43.074777710062236
+    ],
+    "departments": [
+      "Newborn Screening",
+      "Wisconsin State Laboratory of Hygiene"
+    ]
+  },
+  {
+    "id": "0556",
+    "name": "Sullivan Residence Hall",
+    "address": "635 Elm Dr.",
+    "point": [
+      -89.415510654597,
+      43.07760382061325
+    ],
+    "departments": []
+  },
+  {
+    "id": "0573",
+    "name": "Swenson House (Kronshage)",
+    "address": "645 Elm Dr.",
+    "point": [
+      -89.41525474999999,
+      43.07793545053831
+    ],
+    "departments": []
+  },
+  {
+    "id": "0464",
+    "name": "Taylor Hall",
+    "address": "427 Lorch St.",
+    "point": [
+      -89.40938359241315,
+      43.07426192330238
+    ],
+    "departments": [
+      "Agricultural and Applied Economics, Department of",
+      "Cooperatives, Center for",
+      "Renk Agribusiness Institute"
+    ]
+  },
+  {
+    "id": "0153",
+    "name": "Teacher Education",
+    "address": "225 N. Mills St.",
+    "point": [
+      -89.4035993074876,
+      43.0713080547704
+    ],
+    "departments": [
+      "Cooperative Children's Book Center (CCBC)",
+      "Curriculum and Instruction, Department of",
+      "Media, Education Resources, and Information Technology (MERIT)"
+    ]
+  },
+  {
+    "id": "0225",
+    "name": "The Kohl Center",
+    "address": "601 W. Dayton St.",
+    "point": [
+      -89.39679870361853,
+      43.069414741327655
+    ],
+    "departments": []
+  },
+  {
+    "id": "0993",
+    "name": "Tooman Arena",
+    "address": "425 Easterdayy Ln",
+    "point": [
+      -89.42012250835991,
+      43.074501309965775
+    ],
+    "departments": []
+  },
+  {
+    "id": "0563",
+    "name": "Tripp Residence Hall",
+    "address": "1510 Tripp Cir.",
+    "point": [
+      -89.41096614975703,
+      43.077994145559124
+    ],
+    "departments": []
+  },
+  {
+    "id": "0568",
+    "name": "Turner House (Kronshage)",
+    "address": "1620 Kronshage Dr.",
+    "point": [
+      -89.41315159999998,
+      43.07843160053832
+    ],
+    "departments": []
+  },
+  {
+    "id": "0096",
+    "name": "U.S. Dairy Forage Research Center",
+    "address": "1925 Linden Dr. ",
+    "point": [
+      -89.41806685310046,
+      43.075285267876716
+    ],
+    "departments": [
+      "Dairy Forage Research Center"
+    ]
+  },
+  {
+    "id": "0088",
+    "name": "Union South",
+    "address": "1308 W Dayton St",
+    "point": [
+      -89.40807376056726,
+      43.07185606563247
+    ],
+    "departments": [
+      "Off-Campus Housing Services",
+      "Bowling Lanes",
+      "Wiscard",
+      "Campus and Visitor Relations",
+      "Marquee Cinema"
+    ]
+  },
+  {
+    "id": "0515B",
+    "name": "University Club",
+    "address": "803 State St.",
+    "point": [
+      -89.39929942924297,
+      43.074579237256465
+    ],
+    "departments": []
+  },
+  {
+    "id": "1400",
+    "name": "University Hospital",
+    "address": "600 Highland Ave.",
+    "point": [
+      -89.43196200970364,
+      43.07637511189563
+    ],
+    "departments": [
+      "Allergy, Pulmonary  Critical Care (Department of Medicine)",
+      "Carbone Cancer Center",
+      "Anesthesiology, Department of",
+      "University of Wisconsin Clinical Trials Institute",
+      "Emergency Medicine, Department of",
+      "Emergency Medicine Residency Program",
+      "Hematology/Oncology (Department of Medicine)",
+      "UW Health University Hospital",
+      "Pathology and Laboratory Medicine, Department of",
+      "Cardiothoracic Surgery, Division of (Department of Surgery)",
+      "Cardiovascular Medicine (Department of Medicine)",
+      "Neuropsychology Clinic",
+      "Pediatric General Surgery (Department of Surgery)",
+      "Pediatrics, Department of",
+      "Plastic Surgery, Division of (Department of Surgery)",
+      "Otolaryngology-Head and Neck Surgery, Department of",
+      "Radiology, Department of",
+      "Surgery, Department of",
+      "Radiation Medicine, Department of",
+      "Transplantation (Department of Surgery)",
+      "Vascular Surgery, Division of (Department of Surgery)"
+    ]
+  },
+  {
+    "id": "1201",
+    "name": "University Houses",
+    "address": "1-41 Haight Road",
+    "point": [
+      -89.44097567694688,
+      43.083542747135205
+    ],
+    "departments": []
+  },
+  {
+    "id": "0493",
+    "name": "UW Foundation",
+    "address": "1848 University Ave.",
+    "point": [
+      -89.41743072240978,
+      43.07364311394871
+    ],
+    "departments": [
+      "Wisconsin Foundation & Alumni Association"
+    ]
+  },
+  {
+    "id": "1435",
+    "name": "UW Medical Foundation Centennial Building",
+    "address": "1685 Highland Ave ",
+    "point": [
+      -89.43311773560353,
+      43.07540916393189
+    ],
+    "departments": [
+      "Urology, Department of",
+      "Endocrinology, Diabetes,  Metabolism (Department of Medicine)",
+      "Gastroenterology  Hepatology (Department of Medicine)",
+      "Hospital Medicine (Department of Medicine)",
+      "Geriatrics and Gerontology (Department of Medicine)",
+      "Infectious Disease (Department of Medicine)",
+      "Medicine, Department of",
+      "Pathology and Laboratory Medicine, Department of",
+      "Neurology, Department of",
+      "Orthopedics and Rehabilitation, Department of",
+      "Rehabilitation Medicine, Div. of (Department of Ortho  Rehab)",
+      "Rheumatology (Department of Medicine)"
+    ]
+  },
+  {
+    "id": "0743",
+    "name": "UW–Madison Extension",
+    "address": "3500 University Ave",
+    "point": [
+      -89.4478257302805,
+      43.07610377071468
+    ],
+    "departments": [
+      "Natural Resources Institute",
+      "Community Economic Development, Center for",
+      "UW–Madison Division of Extension",
+      "Local Government Center",
+      "Leadership Wisconsin",
+      "Pesticide Application Training",
+      "Agriculture Institute",
+      "Community Development Institute",
+      "Health and Wellbeing Institute",
+      "Human Development and Relationships Institute",
+      "Positive Youth Development Institute",
+      "Covering Wisconsin",
+      "Wisconsin 4-H",
+      "Public Broadcasting Media – Wisconsin Auction",
+      "Public Broadcasting Media – Wisconsin Education"
+    ]
+  },
+  {
+    "id": "0482",
+    "name": "Van Hise Hall",
+    "address": "1220 Linden Dr.",
+    "point": [
+      -89.4067986416194,
+      43.075577164154005
+    ],
+    "departments": [
+      "African Studies Program",
+      "Universities of Wisconsin",
+      "Language Sciences Program",
+      "Asian Languages and Cultures",
+      "French and Italian, Department of",
+      "Classical and Ancient Near Eastern Studies",
+      "German, Nordic, and Slavic+",
+      "Language Institute",
+      "University of Wisconsin Board of Regents",
+      "President's Office (Universities of Wisconsin)",
+      "Spanish and Portuguese, Department of",
+      "Institute for Research in the Humanities"
+    ]
+  },
+  {
+    "id": "0048",
+    "name": "Van Vleck Hall",
+    "address": "480 Lincoln Dr.",
+    "point": [
+      -89.40493702344519,
+      43.07480652279825
+    ],
+    "departments": [
+      "Mathematics, Department of"
+    ]
+  },
+  {
+    "id": "1055",
+    "name": "Veterans Administration Hospital",
+    "address": "2500 Overlook Terrace",
+    "point": [
+      -89.43111604122933,
+      43.07459533894985
+    ],
+    "departments": [
+      "William S. Middleton Memorial Veterans Hospital"
+    ]
+  },
+  {
+    "id": "0793",
+    "name": "Veterinary Medicine North",
+    "address": "515 Easterday Ln",
+    "point": [
+      -89.42071135717248,
+      43.07590543787955
+    ],
+    "departments": []
+  },
+  {
+    "id": "0093",
+    "name": "Veterinary Medicine South",
+    "address": "2015 Linden Dr. ",
+    "point": [
+      -89.42024585961936,
+      43.07513833653663
+    ],
+    "departments": [
+      "Comparative Biosciences, Department of (Veterinary Medicine)",
+      "Medical Sciences, Department of (Veterinary Medicine)",
+      "Pathobiological Sciences, Department of (Veterinary Medicine)",
+      "Surgical Sciences, Department of (Veterinary Medicine)",
+      "Veterinary Medical Teaching Hospital (Veterinary Medicine)",
+      "Veterinary Medicine, School of"
+    ]
+  },
+  {
+    "id": "0545",
+    "name": "Vilas Hall",
+    "address": "821 University Ave.",
+    "point": [
+      -89.39986377177232,
+      43.07264502572392
+    ],
+    "departments": [
+      "Hemsley Theatre",
+      "Daily Cardinal, The",
+      "Communication Arts, Department of",
+      "Holtz Center for Science and Technology Studies",
+      "Journalism and Mass Communication, School of",
+      "Theatre and Drama, Department of",
+      "Wisconsin Public Radio (WPR)",
+      "University Theatre",
+      "PBS Wisconsin",
+      "Mitchell Theatre",
+      "Wisconsin Public Media"
+    ]
+  },
+  {
+    "id": "0459",
+    "name": "Waisman Center",
+    "address": "1500 Highland Ave.",
+    "point": [
+      -89.43412445383274,
+      43.07846060064663
+    ],
+    "departments": [
+      "Neuromotor Clinic",
+      "Pediatric Brain Care",
+      "Undiagnosed Genetic Disease Clinic",
+      "Down Syndrome Clinic",
+      "Cerebral Palsy Clinic",
+      "Biochemical Genetics Clinic",
+      "Autism and Developmental Disabilities Clinic",
+      "Medical Genetics Clinic",
+      "Communication Aids and Systems Clinic (CASC)",
+      "Waisman BioManufacturing",
+      "Waisman Center"
+    ]
+  },
+  {
+    "id": "0122",
+    "name": "Walnut Street Greenhouse",
+    "address": "525 Walnut St.",
+    "point": [
+      -89.42397230069986,
+      43.07605649450285
+    ],
+    "departments": [
+      "Dairy Cattle Center"
+    ]
+  },
+  {
+    "id": "0049",
+    "name": "Walnut Street Heating and Cooling Plant",
+    "address": "505 Walnut St",
+    "point": [
+      -89.42429206703436,
+      43.07434638874077
+    ],
+    "departments": []
+  },
+  {
+    "id": "0039",
+    "name": "WARF Office Building",
+    "address": "610 Walnut St.",
+    "point": [
+      -89.42604763396352,
+      43.076243174666224
+    ],
+    "departments": [
+      "Wisconsin Alzheimer’s Institute",
+      "Biostatistics and Medical Informatics, Department of",
+      "Employee Assistance Office",
+      "Population Health Sciences, Department of",
+      "Ombuds Program for Faculty and Staff",
+      "Transportation Services",
+      "UW Population Health Institute",
+      "Wisconsin Alumni Research Foundation (WARF)"
+    ]
+  },
+  {
+    "id": "0510",
+    "name": "Washburn Observatory",
+    "address": "1401 Observatory Dr.",
+    "point": [
+      -89.40892667848186,
+      43.076173954603185
+    ],
+    "departments": [
+      "Honors Program (College of Letters & Science)",
+      "Washburn Observatory"
+    ]
+  },
+  {
+    "id": "0403",
+    "name": "Water Science and Engineering Laboratory",
+    "address": "660 N. Park St.",
+    "point": [
+      -89.40186860397564,
+      43.077101457245796
+    ],
+    "departments": [
+      "Water Science and Engineering Laboratory"
+    ]
+  },
+  {
+    "id": "0559",
+    "name": "Waters Residence Hall",
+    "address": "1200 Observatory Dr.",
+    "point": [
+      -89.40694288799442,
+      43.07694917047651
+    ],
+    "departments": []
+  },
+  {
+    "id": "0521",
+    "name": "Weeks Hall for Geological Sciences",
+    "address": "1215 W. Dayton St.",
+    "point": [
+      -89.4062114935635,
+      43.070549370157636
+    ],
+    "departments": [
+      "Geology Museum",
+      "Geoscience, Department of"
+    ]
+  },
+  {
+    "id": "0404",
+    "name": "Wendt Commons",
+    "address": "215 N. Randall Ave.",
+    "point": [
+      -89.40865348630953,
+      43.071467152055256
+    ],
+    "departments": [
+      "Computer-Aided Engineering Center (CAE)"
+    ]
+  },
+  {
+    "id": "0120",
+    "name": "West Campus Cogeneration Facility",
+    "address": "515 Walnut St.",
+    "point": [
+      -89.42402936726627,
+      43.07506599878243
+    ],
+    "departments": []
+  },
+  {
+    "id": "0752",
+    "name": "Wisconsin Energy Institute",
+    "address": "1552 University Ave ",
+    "point": [
+      -89.41403025588802,
+      43.073746675296206
+    ],
+    "departments": [
+      "Wisconsin Energy Institute",
+      "Great Lakes Bioenergy Research Center (GLBRC)"
+    ]
+  },
+  {
+    "id": "0016",
+    "name": "Wisconsin Historical Society",
+    "address": "816 State St.",
+    "point": [
+      -89.40004969827092,
+      43.07540914917626
+    ],
+    "departments": [
+      "Wisconsin Historical Society",
+      "Wisconsin Center for Film and Theater Research"
+    ]
+  },
+  {
+    "id": "1485",
+    "name": "Wisconsin Institutes for Medical Research",
+    "address": "1111 Highland Ave.",
+    "point": [
+      -89.43177772800334,
+      43.07804183708091
+    ],
+    "departments": [
+      "Cardiovascular Research Center",
+      "Eye Research Institute",
+      "Medical Physics",
+      "Neuroscience, Department of",
+      "Neuroscience Training Program",
+      "Stem Cell and Regenerative Medicine Center",
+      "McArdle Laboratory for Cancer Research"
+    ]
+  },
+  {
+    "id": "0526",
+    "name": "Wisconsin Primate Center",
+    "address": "1223 Capitol Ct.",
+    "point": [
+      -89.40694228360188,
+      43.06857381189258
+    ],
+    "departments": []
+  },
+  {
+    "id": "0126",
+    "name": "Wisconsin Veterinary Diagnostic Laboratory",
+    "address": "445 Easterday Ln",
+    "point": [
+      -89.42145593392064,
+      43.074451005744685
+    ],
+    "departments": [
+      "Wisconsin Veterinary Diagnostic Laboratory"
+    ]
+  },
+  {
+    "id": "1246",
+    "name": "Witte Residence Hall",
+    "address": "615 W. Johnson St.",
+    "point": [
+      -89.3969440656365,
+      43.07159091764505
+    ],
+    "departments": []
+  }
+]
