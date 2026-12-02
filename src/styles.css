@@ -213,3 +213,16 @@ a, button, summary { outline-offset: 4px; }
   .destination-options { gap: 6px; }
   .destination-options button { padding-inline: 9px; }
 }
+
+.header-actions { display: flex; align-items: center; gap: 18px; }
+.language-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.language-switch button { min-height: 32px; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: .875rem; }
+.language-switch button[aria-pressed="true"] { background: var(--wine); color: white; font-weight: 650; }
+.language-switch button:hover:not([aria-pressed="true"]) { background: #f9e9ed; color: var(--wine); }
+.search-heading { flex-wrap: wrap; row-gap: 6px; }
+.search-heading .destination-label { white-space: normal; }
+@media (max-width: 660px) {
+  .masthead-inner { flex-wrap: wrap; gap: 6px 10px; padding-block: 8px; }
+  .header-actions { margin-left: auto; gap: 10px; }
+  .language-switch button { padding-inline: 8px; }
+}

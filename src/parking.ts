@@ -36,15 +36,6 @@ export const CITY_GARAGE: Garage = {
   available: null,
 };
 
-export const formatMadisonTime = new Intl.DateTimeFormat("zh-CN", {
-  timeZone: MADISON_TIME_ZONE,
-  month: "numeric",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
 const madisonHour = new Intl.DateTimeFormat("en-US", {
   timeZone: MADISON_TIME_ZONE,
   hour: "numeric",
