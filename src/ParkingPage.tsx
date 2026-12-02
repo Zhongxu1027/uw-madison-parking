@@ -5,9 +5,10 @@ import {
   CITY_GARAGE_URL, hasLateEntryRestriction,
   isStale, navigationUrl, needsEntryCheck, rankGarages,
 } from "./parking";
-import type { Feed, Garage, ParkingResponse, Source } from "./parking";
+import type { Feed, Garage, Source } from "./parking";
 
 import { copy, formatDistance, formatHours, formatMadisonTime, LANGUAGE_KEY, type Language } from "./language";
+import { readParking, newestFeed, type Snapshot } from "./parking-client";
 import BuildingSearch from "./BuildingSearch";
 import { walkingUrl, type Building } from "./buildings";
 import campusDirectory from "./data/garages.json";
@@ -16,6 +17,7 @@ const knownCampus: Garage[] = campusDirectory.map(row => ({ ...row, coordinates:
 
 const SOURCES = ["campus", "city"] as const;
 const REFRESH_INTERVAL = 60_000;
+const liveUrl: string | undefined = import.meta.env.VITE_PARKING_API_URL;
 type FeedState = { feed: Feed | null; failed: boolean };
 const initialFeed: FeedState = { feed: null, failed: false };
 
@@ -32,6 +34,7 @@ function SourceStatus({ source, state, now, language }: { source: Source; state:
         <a className="source-name" href={source === "campus" ? CAMPUS_MAP_URL : CITY_AVAILABILITY_URL} target="_blank" rel="noreferrer">
           {t[source]}<ArrowUpRight size={13} aria-hidden="true" />
         </a>
+        {liveUrl && source === "city" && feed && <div className="source-time">{t.checked} · {formatMadisonTime(feed.checkedAt, language)}</div>}
         <div className="source-time">{time ? `${source === "campus" ? t.checked : t.published} · ${formatMadisonTime(time, language)}` : feed ? t.noTime : t.waiting}</div>
       </div>
       <span className={`connection ${failed || stale ? "warning" : feed ? "connected" : ""}`}>{status}</span>
@@ -123,12 +126,9 @@ export default function ParkingPage() {
     lastStarted.current = performance.now();
     setBusy(true);
 
-    let result: (ParkingResponse & { failed?: Source[] }) | null = null;
+    let result: Snapshot | null = null;
     try {
-      const response = await fetch(`./parking.json?t=${Math.floor(Date.now() / REFRESH_INTERVAL)}`, {
-        cache: "no-store", signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
-      });
-      if (response.ok) result = await response.json() as ParkingResponse;
+      result = await readParking(liveUrl, request.signal);
     } catch {
       // Keep the last successful result visible during a failed refresh.
     } finally {
@@ -137,8 +137,8 @@ export default function ParkingPage() {
     if (request.signal.aborted) return;
 
     setStates(previous => ({
-      campus: { feed: result?.campus ?? previous.campus.feed, failed: !result?.campus || !!result.failed?.includes("campus") },
-      city: { feed: result?.city ?? previous.city.feed, failed: !result?.city || !!result.failed?.includes("city") },
+      campus: { feed: newestFeed(previous.campus.feed, result?.campus), failed: !result?.campus || !!result.failed?.includes("campus") },
+      city: { feed: newestFeed(previous.city.feed, result?.city), failed: !result?.city || !!result.failed?.includes("city") },
     }));
     setNow(Date.now());
     setBusy(false);
@@ -236,7 +236,7 @@ export default function ParkingPage() {
           )}
         </section>
         <footer className="footer">
-          <p>{t.footer}</p>
+          <p>{liveUrl ? t.minuteFooter : t.footer}</p>
           <div className="footer-links">
             <a href={CAMPUS_HOURS_URL} target="_blank" rel="noreferrer">{t.campusHours}<ArrowUpRight size={13} aria-hidden="true" /></a>
             <a href={CITY_GARAGE_URL} target="_blank" rel="noreferrer">{t.cityDetails}<ArrowUpRight size={13} aria-hidden="true" /></a>

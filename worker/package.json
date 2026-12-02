@@ -1,0 +1,12 @@
+{
+  "name": "uw-madison-parking-data",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --test-scheduled",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

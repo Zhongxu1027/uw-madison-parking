@@ -91,6 +91,7 @@ export function parseCity(payload: unknown, checkedAt: string): Feed {
 async function fetchJson(url: string, fetcher: typeof fetch) {
   const response = await fetcher(url, {
     headers: { accept: "application/json" },
+    cache: "no-store",
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`Parking feed returned ${response.status}`);

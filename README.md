@@ -10,7 +10,20 @@
 
 楼宇名称、地址、坐标和入驻部门来自 [UW 官方地图楼宇接口](https://www.map.wisc.edu/api/v1/buildings)，收录范围与[学校楼宇目录](https://www.map.wisc.edu/buildings/)对应。停车数据来自 [UW 校园地图](https://www.map.wisc.edu/api/v1/parking)和[麦迪逊市停车部门](https://www.cityofmadison.com/parking/data/ramp-availability.json)。
 
-GitHub Actions 在推送到 main、手动运行，以及约每 5 分钟的计划任务中获取数据并发布静态网站。GitHub 可能延后计划任务。页面每分钟检查最新记录，使用麦迪逊当地时间展示数据时间。超过 15 分钟的记录标记为旧数据。数据源出错时保留上次成功记录及其时间，车库位置和路线仍然可用。
+网站由 GitHub Pages 托管。每分钟采集服务使用 Cloudflare Workers 免费版，通过 Cron Trigger 每分钟请求一次校方和市府接口。访客与定时任务共享同一份缓存。若其中一个来源暂时不可用，保留该来源上一次成功的记录及采集时间。市府的发布时间与网站采集时间分别显示。所有时间使用麦迪逊当地时间。
+
+在仓库变量 `PARKING_API_URL` 配置并重新构建后，网页每分钟读取该接口。接口无法访问时，网页会将 Pages 静态备份标为更新失败，并保留已读到的较新数据。没有配置该变量时，网页沿用原来的 Pages 静态数据源。
+
+### 部署分钟采集服务
+
+在 Cloudflare Workers Free 账户运行以下命令。配置中的 SQLite Durable Object 保存最新记录；Cron 表达式为 `* * * * *`。
+
+```sh
+npm ci --prefix worker
+npm run deploy --prefix worker
+```
+
+将部署输出的 HTTPS 地址加上 `/parking.json`，保存为 GitHub 仓库的 Actions 变量 `PARKING_API_URL`，然后运行 `Publish campus parking` 工作流。网站继续使用原来的 GitHub Pages 地址。
 
 ## 本地运行
 

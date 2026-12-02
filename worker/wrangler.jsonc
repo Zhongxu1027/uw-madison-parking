@@ -1,0 +1,12 @@
+{
+  "name": "uw-madison-parking-data",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "durable_objects": {
+    "bindings": [{ "name": "PARKING", "class_name": "ParkingData" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ParkingData"] }]
+}

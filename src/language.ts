@@ -33,6 +33,7 @@ const en = {
   rules: "Parking rules", official: "Official details", walk: "Walk to building", drive: "Drive to garage",
   walkLabel: (from: string, to: string) => `Walk from ${from} to ${to}`, driveLabel: (name: string) => `Drive to ${name}`,
   hoursFallback: "Check the official parking rules and signs at the entrance for hours.",
+  minuteFooter: "UW and city parking counts are checked every minute. The city may publish new counts less often. Special events and posted signs may restrict visitor entry.",
   footer: "Official space estimates are collected about every 5 minutes. See the update times above. Special events and posted signs may restrict visitor entry.",
   campusHours: "Campus parking hours", cityDetails: "City garage details",
 };
@@ -64,6 +65,7 @@ const zh: typeof en = {
   rules: "停车规则", official: "官方详情", walk: "步行到楼", drive: "驾车到库",
   walkLabel: (from, to) => `从 ${from} 步行至 ${to}`, driveLabel: name => `导航到 ${name}`,
   hoursFallback: "开放时间以官方说明和入口标牌为准。",
+  minuteFooter: "网站每分钟向学校和市政府查询一次车位，市府可能间隔几分钟才发布新数字。临时活动或入口标牌可能限制访客入场。",
   footer: "网站约每 5 分钟采集一次官方估算空位，实际更新时间见页面上方。临时活动或入口标牌可能限制访客入场。",
   campusHours: "校内停车时间", cityDetails: "市营车库详情",
 };
