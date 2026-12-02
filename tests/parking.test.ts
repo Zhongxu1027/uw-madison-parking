@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { popularDestinations, searchBuildings, walkingUrl, type Building } from "../src/buildings.ts";
-import { CITY_GARAGE, isStale, rankGarages, type Feed } from "../src/parking.ts";
+import { CITY_GARAGE, isStale, rankGarages, type Feed, type Garage } from "../src/parking.ts";
+import { parseCampus } from "../scripts/parking-feeds.ts";
 
 const places: Building[] = JSON.parse(readFileSync(new URL("../src/data/buildings.json", import.meta.url), "utf8"));
 test("every official building can be selected by its exact ID and name", () => {
@@ -52,4 +53,37 @@ test("outdated snapshots and failed refreshes cannot recommend parking", () => {
   feed.checkedAt = new Date(now).toISOString();
   assert.ok(isStale("campus", feed, true, now));
   assert.equal(isStale("campus", feed, false, now), false);
+});
+
+test("University Hospital shows Lot 75 among the first three even without a live count", () => {
+  const [hospital] = searchBuildings(places, "University Hospital");
+  const garages: Garage[] = JSON.parse(readFileSync(new URL("../src/data/garages.json", import.meta.url), "utf8"));
+  const rows = garages.map(garage => ({ source: "campus" as const, stale: false,
+    garage: { ...garage, available: ["75", "130"].includes(garage.lot!) ? null : 22 } }));
+  const ranked = rankGarages(rows, hospital.point, Date.parse("2026-12-01T12:00:00-06:00"));
+  assert.ok(ranked.slice(0, 3).some(row => row.garage.lot === "75" && row.status === "unknown"));
+});
+
+test("only unknowns closer than the nearest open lot move ahead, with full and restricted lots last", () => {
+  const now = Date.parse("2026-12-01T23:00:00-06:00");
+  function row(id: string, offset: number, available: number | null, stale = false, lot: string | null = null) {
+    return { source: "campus" as const, stale, garage: { ...CITY_GARAGE, id, lot, available, coordinates: [offset, 0] as const } };
+  }
+  const rows = [row("full", 0, 0), row("closed", 1, null, true, "130"), row("outdated", 2, 0, true),
+    row("tight", 3, 19), row("missing", 4, null), row("open", 5, 20), row("tie", 3, null)];
+  const ranked = rankGarages(rows, [0, 0], now);
+  assert.deepEqual(ranked.map(r => r.garage.id), ["outdated", "tight", "open", "tie", "missing", "full", "closed"]);
+  assert.deepEqual(ranked.filter(r => r.recommended).map(r => r.status), ["limited", "available"]);
+  assert.equal(ranked.at(-1)?.status, "restricted");
+  assert.deepEqual(rankGarages(rows.filter(r => r.garage.available !== 19 && r.garage.available !== 20), [0, 0], now)
+    .map(r => r.garage.id), ["outdated", "tie", "missing", "full", "closed"]);
+});
+
+test("the UW parser preserves null and numeric readings for both lots", () => {
+  for (const value of [null, 0, 7]) {
+    const features = ["75", "130"].map(lot => ({ properties: { lot, name: `Lot ${lot}`, availability: value },
+      geometry: { type: "Point", coordinates: [-89.43, 43.08] } }));
+    assert.deepEqual(parseCampus({ type: "FeatureCollection", features }).map(g => [g.lot, g.available]),
+      [["75", value], ["130", value]]);
+  }
 });

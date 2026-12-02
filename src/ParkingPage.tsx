@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, CarFront, Clock3, MapPin, RefreshCw } from "lucide-react";
+import { ArrowUpRight, CarFront, Clock3, Map, MapPin, RefreshCw } from "lucide-react";
 import {
   CAMPUS_HOURS_URL, CAMPUS_MAP_URL, CITY_AVAILABILITY_URL, CITY_GARAGE,
   CITY_GARAGE_URL, hasLateEntryRestriction,
-  isStale, navigationUrl, needsEntryCheck, rankGarages,
+  isStale, MADISON_TIME_ZONE, navigationUrl, rankGarages,
 } from "./parking";
 import type { Feed, Garage, Source } from "./parking";
 
 import { copy, formatDistance, formatHours, formatMadisonTime, LANGUAGE_KEY, type Language } from "./language";
 import { readParking, newestFeed, type Snapshot } from "./parking-client";
 import { HOSPITAL_PARKING_URL, madisonRateTime, visitorRate } from "./visitor-rates";
-import BuildingSearch from "./BuildingSearch";
+import BuildingSearch, { buildings } from "./BuildingSearch";
+import { countEvent } from "./analytics";
 import { walkingUrl, type Building } from "./buildings";
 import campusDirectory from "./data/garages.json";
 
@@ -21,6 +22,28 @@ const REFRESH_INTERVAL = 60_000;
 const liveUrl: string | undefined = import.meta.env.VITE_PARKING_API_URL;
 type FeedState = { feed: Feed | null; failed: boolean };
 const initialFeed: FeedState = { feed: null, failed: false };
+
+function mobileUpdate(states: Record<Source, FeedState>, now: number, language: Language) {
+  const t = copy[language];
+  const problems = SOURCES.filter(source => {
+    const { feed, failed } = states[source];
+    return !feed || isStale(source, feed, failed, now);
+  });
+  if (problems.length) {
+    return problems.map(source => {
+      const { feed, failed } = states[source];
+      const label = source === "campus" ? t.campusShort : t.cityShort;
+      return `${label} · ${failed ? t.updateFailed : feed ? t.stale : t.loading}`;
+    }).join(" / ");
+  }
+  const campus = states.campus.feed!;
+  const city = states.city.feed!;
+  const oldest = Math.min(Date.parse(campus.checkedAt), Date.parse(city.publishedAt ?? city.checkedAt));
+  const time = new Intl.DateTimeFormat(language, {
+    timeZone: MADISON_TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(oldest);
+  return `✓ ${t.asOf(time)}`;
+}
 
 function SourceStatus({ source, state, now, language }: { source: Source; state: FeedState; now: number; language: Language }) {
   const t = copy[language];
@@ -43,22 +66,20 @@ function SourceStatus({ source, state, now, language }: { source: Source; state:
   );
 }
 
-function GarageCard({ row, now, rateTime, destination, language }: {
-  row: ReturnType<typeof rankGarages>[number]; now: number; rateTime: ReturnType<typeof madisonRateTime>; destination: Building | null; language: Language;
+function GarageCard({ row, rateTime, destination, language }: {
+  row: ReturnType<typeof rankGarages>[number]; rateTime: ReturnType<typeof madisonRateTime>; destination: Building | null; language: Language;
 }) {
   const t = copy[language];
-  const { garage, source, stale, distance } = row;
+  const { garage, source, stale, distance, status } = row;
   const rate = visitorRate(garage, source, rateTime, language);
-  const count = garage.available;
-  const checkEntry = needsEntryCheck(garage, now);
-  const status = count === null ? t.unknown : stale ? t.old : count === 0 ? t.full : checkEntry ? t.restricted : t.available;
-  const tone = count === null ? "unknown" : stale || checkEntry ? "warning" : count === 0 ? "full" : "open";
+  const count = stale ? null : garage.available;
+  const tone = { available: "open", limited: "warning", restricted: "warning", old: "unknown", unknown: "unknown", full: "full" }[status];
 
   return (
     <li className={`garage-card ${source === "city" ? "municipal" : ""}`}>
       <div className="card-header">
         <span className={`lot-label ${source === "city" ? "city-label" : ""}`}>{garage.lot ? t.lot(garage.lot) : t.cityLot}</span>
-        <span className={`garage-state ${tone}`}><span className="state-dot" aria-hidden="true" />{status}</span>
+        <span className={`garage-state ${tone}`}><span className="state-dot" aria-hidden="true" />{t[status]}</span>
       </div>
       <div className="card-main">
         <div className="garage-info">
@@ -70,8 +91,11 @@ function GarageCard({ row, now, rateTime, destination, language }: {
           {count !== null && <small>{t.spaceUnit(count)}</small>}
         </div>
       </div>
+      {count === null && <p className="count-note">{t.noLive}
+        {garage.available === null && source === "campus" && (garage.lot === "75" || garage.lot === "130") && ` ${t.feedOmission}`}
+      </p>}
       {hasLateEntryRestriction(garage) && <p className="restriction"><Clock3 size={14} aria-hidden="true" />{t.restriction}</p>}
-      {distance !== null && <div className="distance">{formatDistance(distance, language)} <span>{t.straightLine}</span></div>}
+      {distance !== null && <div className="distance">{formatDistance(distance, language)}</div>}
       <div className="visitor-rate">
         <div className="rate-heading">
           <span>{t.currentRate}</span>
@@ -92,8 +116,9 @@ function GarageCard({ row, now, rateTime, destination, language }: {
         </details>
         <div className="route-links">
           {destination && <a className="directions" href={walkingUrl(garage.coordinates, destination.point)}
+            onClick={() => countEvent("route-walk")}
             aria-label={t.walkLabel(garage.name, destination.name)} target="_blank" rel="noreferrer">{t.walk}<ArrowUpRight size={14} aria-hidden="true" /></a>}
-          <a className="directions" href={navigationUrl(garage)} aria-label={t.driveLabel(garage.name)} target="_blank" rel="noreferrer">
+          <a className="directions" href={navigationUrl(garage)} onClick={() => countEvent("route-drive")} aria-label={t.driveLabel(garage.name)} target="_blank" rel="noreferrer">
             {t.drive}<ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
@@ -127,7 +152,26 @@ export default function ParkingPage() {
   }
 
   const [states, setStates] = useState({ campus: initialFeed, city: initialFeed });
-  const [destination, setDestination] = useState<Building | null>(null);
+  const [destination, setDestination] = useState<Building | null>(() => {
+    const id = new URL(window.location.href).searchParams.get("b");
+    return buildings.find(place => place.id === id) ?? null;
+  });
+  const hasSelected = useRef(false);
+  function chooseDestination(place: Building | null) {
+    setDestination(place);
+    const url = new URL(window.location.href);
+    if (place) {
+      url.searchParams.set("b", place.id);
+      countEvent(`building-${place.id}`);
+      if (!hasSelected.current) {
+        hasSelected.current = true;
+        countEvent("first-selection");
+      }
+    } else {
+      url.searchParams.delete("b");
+    }
+    window.history.replaceState(window.history.state, "", url);
+  }
   const [busy, setBusy] = useState(true);
   const [now, setNow] = useState(Date.now);
   const inFlight = useRef<AbortController | null>(null);
@@ -203,7 +247,9 @@ export default function ParkingPage() {
         <div className="frame masthead-inner">
           <div className="brand"><span className="brand-mark" aria-hidden="true">P</span><span>UW–Madison<span className="brand-divider" /><span className="brand-caption">{t.brand}</span></span></div>
           <div className="header-actions">
-            <a className="map-link" href={CAMPUS_MAP_URL} target="_blank" rel="noreferrer">{t.campusMap}<ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a className="map-link" href={CAMPUS_MAP_URL} target="_blank" rel="noreferrer" aria-label={t.campusMap}>
+              <Map size={17} aria-hidden="true" /><span>{t.campusMap}</span>
+            </a>
             <div className="language-switch" role="group" aria-label={t.language}>
               <button type="button" lang="en" aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}>English</button>
               <button type="button" lang="zh-CN" aria-pressed={language === "zh-CN"} onClick={() => chooseLanguage("zh-CN")}>中文</button>
@@ -213,13 +259,13 @@ export default function ParkingPage() {
       </header>
 
       <main className="frame">
-        <section className="hero" aria-labelledby="title">
+        <section className={destination ? "hero has-destination" : "hero"} aria-labelledby="title">
           <div className="hero-copy">
             <div className="hero-tag"><CarFront size={16} aria-hidden="true" />{t.section}</div>
             <h1 id="title">{t.title}</h1>
             <p>{t.intro}</p>
-            <button className="refresh" onClick={() => void refresh()} disabled={busy}>
-              <RefreshCw size={16} className={busy ? "spinning" : ""} aria-hidden="true" />{busy ? t.refreshing : t.refresh}
+            <button className="refresh" onClick={() => void refresh()} disabled={busy} aria-label={busy ? t.refreshing : t.refresh}>
+              <RefreshCw size={16} className={busy ? "spinning" : ""} aria-hidden="true" /><span>{busy ? t.refreshing : t.refresh}</span>
             </button>
             <span className="refresh-note">{t.refreshNote}</span>
           </div>
@@ -230,16 +276,20 @@ export default function ParkingPage() {
         </section>
 
         <section className="parking" aria-labelledby="parking-title">
-          <BuildingSearch language={language} destination={destination} onChange={setDestination} />
+          <BuildingSearch language={language} destination={destination} onChange={chooseDestination} />
 
           <div className="results-heading">
             <h2 id="parking-title">{destination ? t.near(destination.name) : t.all}</h2>
+            <details className="mobile-sources">
+              <summary>{mobileUpdate(states, now, language)}</summary>
+              {SOURCES.map(source => <SourceStatus language={language} key={source} source={source} state={states[source]} now={now} />)}
+            </details>
             <span className="results-count" aria-live="polite">
               {pending ? t.checking : t.counts(available.length, rows.length)}
             </span>
           </div>
 
-          {destination && <p className="sort-note">{t.sort}</p>}
+          {destination && <details className="sort-note"><summary>{t.sortLabel}</summary><p>{t.sort}</p></details>}
           {states.campus.failed && <p className="notice" role="status">{t.campusError}<a href={CAMPUS_MAP_URL} target="_blank" rel="noreferrer">{t.campusHelp}</a></p>}
           {states.city.failed && <p className="notice" role="status">{t.cityError}<a href={CITY_AVAILABILITY_URL} target="_blank" rel="noreferrer">{t.cityHelp}</a></p>}
           {pending ? (
@@ -248,11 +298,12 @@ export default function ParkingPage() {
             </div>
           ) : (
             <ul className="garage-grid" aria-label={t.garageList}>
-              {rows.map(row => <GarageCard language={language} row={row} now={now} rateTime={rateTime} destination={destination} key={row.garage.id} />)}
+              {rows.map(row => <GarageCard language={language} row={row} rateTime={rateTime} destination={destination} key={row.garage.id} />)}
             </ul>
           )}
         </section>
         <footer className="footer">
+          <p><strong>{t.unofficial}</strong></p>
           <p>{liveUrl ? t.minuteFooter : t.footer}</p>
           <div className="footer-links">
             <a href={CAMPUS_HOURS_URL} target="_blank" rel="noreferrer">{t.campusHours}<ArrowUpRight size={13} aria-hidden="true" /></a>

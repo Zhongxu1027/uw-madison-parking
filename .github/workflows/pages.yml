@@ -35,6 +35,7 @@ jobs:
       - run: npm run build
         env:
           VITE_PARKING_API_URL: ${{ vars.PARKING_API_URL }}
+          VITE_GOATCOUNTER_ENDPOINT: ${{ vars.GOATCOUNTER_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

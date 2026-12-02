@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Check, MapPin, RotateCcw, Search, X } from "lucide-react";
 import data from "./data/buildings.json";
-import { popularDestinations, searchBuildings, type Building } from "./buildings";
+import { popularDestinations, searchBuildings, type Building, type Shortcut } from "./buildings";
 import { CAMPUS_MAP_URL } from "./parking";
 import { copy, type Language } from "./language";
 
@@ -19,6 +19,8 @@ export default function BuildingSearch({ language, destination, onChange }: {
 }) {
   const t = copy[language];
   const [query, setQuery] = useState(destination?.name ?? "");
+  const [shortcut, setShortcut] = useState<Shortcut>();
+  const selectedAlias = language === "zh-CN" ? shortcut?.zhLabel ?? shortcut?.en : shortcut?.en;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const input = useRef<HTMLInputElement>(null);
@@ -29,8 +31,11 @@ export default function BuildingSearch({ language, destination, onChange }: {
     if (open && active >= 0) activeOption.current?.scrollIntoView({ block: "nearest" });
   }, [open, active]);
 
-  function select(place: Building | null) {
-    setQuery(place?.name ?? "");
+  function select(place: Building | null, label?: Shortcut) {
+    const selected = label ?? popularDestinations.find(item => item.id === place?.id &&
+      [item.en, item.zhLabel, item.zhParts.join("")].some(name => name?.toLowerCase() === query.trim().toLowerCase()));
+    setShortcut(selected);
+    setQuery(selected?.en ?? place?.name ?? "");
     onChange(place);
     setOpen(false);
     setActive(-1);
@@ -90,13 +95,15 @@ export default function BuildingSearch({ language, destination, onChange }: {
       <div className="destination-options" role="group" aria-labelledby="shortcut-label">
         {shortcuts.map(({ place, labels }) => (
           <button key={place.id} type="button" title={place.name} aria-pressed={destination?.id === place.id}
-            onClick={() => select(place)} aria-label={language === "en" ? labels.en : labels.zhParts.join("")}>
-            {language === "en" ? labels.en : labels.zhParts.map(part => <span key={part}>{part}</span>)}
+            onClick={() => select(place, labels)}>
+            {language === "zh-CN" ? labels.zhLabel ?? labels.en : labels.en}
           </button>
         ))}
       </div>
       {destination && <div className="selected-place" role="status">
-        <span><strong>{destination.name}</strong>{destination.address && ` · ${destination.address}`}</span>
+        <span><strong>{selectedAlias ?? destination.name}</strong>
+          {shortcut && shortcut.en !== destination.name && ` · ${shortcut.inside ? t.inside(destination.name) : destination.name}`}
+          {destination.address && ` · ${destination.address}`}</span>
         <a href={`${CAMPUS_MAP_URL}?initObj=${encodeURIComponent(destination.id)}`} rel="noreferrer" target="_blank">{t.mapPlace} <ArrowUpRight size={13} aria-hidden="true" /></a>
       </div>}
     </div>

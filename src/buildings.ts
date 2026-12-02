@@ -8,16 +8,17 @@ export type Building = {
   departments: string[];
 };
 
-export const popularDestinations = [
-  { id: "0008", en: "Memorial Union", zhParts: ["纪念联盟"] },
+export type Shortcut = { id: string; en: string; zhParts: string[]; zhLabel?: string; inside?: boolean };
+export const popularDestinations: Shortcut[] = [
+  { id: "0008", en: "Memorial Union", zhLabel: "Memorial Union (MU)", zhParts: ["纪念联盟"] },
   { id: "0088", en: "Union South", zhParts: ["南联盟"] },
-  { id: "0018", en: "College Library", zhParts: ["学院", "图书馆"] },
+  { id: "0018", en: "College Library", zhParts: ["学院", "图书馆"], inside: true },
   { id: "0050", en: "Bascom Hall", zhParts: ["巴斯科姆", "楼"] },
   { id: "0215", en: "Morgridge Hall", zhParts: ["莫格里奇", "楼"] },
   { id: "0081", en: "Bakke Center", zhParts: ["巴克", "健身中心"] },
   { id: "0022", en: "Camp Randall", zhParts: ["兰德尔", "球场"] },
   { id: "0225", en: "Kohl Center", zhParts: ["科尔中心"] },
-] as const;
+];
 
 const aliases: Record<string, string[]> = {
   "0155": ["CS", "计算机楼"],
@@ -31,7 +32,7 @@ const aliases: Record<string, string[]> = {
 };
 
 for (const place of popularDestinations) {
-  aliases[place.id] = [...(aliases[place.id] ?? []), place.en, place.zhParts.join("")];
+  aliases[place.id] = [...(aliases[place.id] ?? []), place.en, place.zhLabel ?? place.en, place.zhParts.join("")];
 }
 
 function normalize(text: string) {

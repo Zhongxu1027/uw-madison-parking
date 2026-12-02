@@ -1,0 +1,45 @@
+name: Check parking feed freshness
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: parking-feed-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check both sources
+        id: freshness
+        env:
+          PARKING_API_URL: ${{ vars.PARKING_API_URL }}
+        run: node scripts/check-parking.ts
+      - name: Open or resolve the outage issue
+        if: ${{ !cancelled() && (steps.freshness.outcome == 'failure' || steps.freshness.outcome == 'success') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.freshness.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Parking feed freshness alert"
+          issue=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.title == "Parking feed freshness alert") | .number')
+          if [[ "$OUTCOME" == "failure" && -z "$issue" ]]; then
+            echo "The hourly check could not read fresh data for both parking sources. The [workflow log]($RUN_URL) identifies the failure. This issue closes automatically when both feeds recover." > "$RUNNER_TEMP/outage.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/outage.md"
+          elif [[ "$OUTCOME" == "success" && -n "$issue" ]]; then
+            gh issue close "$issue"
+          fi

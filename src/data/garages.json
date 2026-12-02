@@ -9,7 +9,8 @@
       -89.42963456157888,
       43.08424304491258
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "picnic"
   },
   {
     "id": "campus-17",
@@ -21,7 +22,8 @@
       -89.41238877588917,
       43.07173396625057
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "weekdays"
   },
   {
     "id": "campus-20",
@@ -33,7 +35,8 @@
       -89.40877697886552,
       43.074132364010666
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "weekdays"
   },
   {
     "id": "campus-29",
@@ -45,7 +48,8 @@
       -89.40046995878218,
       43.068441019601664
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   },
   {
     "id": "campus-6",
@@ -57,7 +61,8 @@
       -89.40097709999999,
       43.076776000538295
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   },
   {
     "id": "campus-7",
@@ -69,7 +74,8 @@
       -89.40223217049171,
       43.07296291206758
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "throughSaturday"
   },
   {
     "id": "campus-83",
@@ -81,7 +87,8 @@
       -89.39667463302608,
       43.07257141578445
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   },
   {
     "id": "campus-75",
@@ -93,7 +100,8 @@
       -89.43001033949413,
       43.07634519180369
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "hospital"
   },
   {
     "id": "campus-80",
@@ -105,7 +113,8 @@
       -89.40821886062623,
       43.07128608513488
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   },
   {
     "id": "campus-76",
@@ -117,7 +126,8 @@
       -89.42894743397532,
       43.0798758613977
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "weekdays"
   },
   {
     "id": "campus-36",
@@ -129,7 +139,8 @@
       -89.41412672898845,
       43.076070036041145
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "weekdays"
   },
   {
     "id": "campus-46",
@@ -141,7 +152,8 @@
       -89.39665554120613,
       43.07231737657254
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   },
   {
     "id": "campus-27",
@@ -153,7 +165,8 @@
       -89.40967798233031,
       43.07549465889975
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   },
   {
     "id": "campus-67",
@@ -165,7 +178,8 @@
       -89.41962041298996,
       43.07600349113355
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   },
   {
     "id": "campus-15",
@@ -177,6 +191,7 @@
       -89.41063034685345,
       43.06932722953286
     ],
-    "available": null
+    "available": null,
+    "visitorRate": "daily"
   }
 ]

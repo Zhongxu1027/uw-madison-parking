@@ -1,5 +1,6 @@
 import { CITY_GARAGE, CITY_GARAGE_URL, MADISON_TIME_ZONE, picnicPointClosed, type Garage, type Source } from "./parking.ts";
 import type { Language } from "./language.ts";
+import directory from "./data/garages.json" with { type: "json" };
 
 export const UW_RATES_URL = "https://transportation.wisc.edu/rates/#visitor-rates";
 export const HOSPITAL_PARKING_URL = "https://www.uwhealth.org/locations/university-hospital-170";
@@ -7,11 +8,9 @@ export const HOSPITAL_PARKING_URL = "https://www.uwhealth.org/locations/universi
 type Schedule = "daily" | "weekdays" | "throughSaturday" | "hospital" | "picnic" | "city" | "unlisted";
 
 // UW Transportation Services, Visitor parking rates and Locations and hours, checked 2026-12-01.
-const campusSchedules: Record<string, Schedule> = {
-  "6": "daily", "15": "daily", "27": "daily", "29": "daily", "46": "daily", "67": "daily", "80": "daily", "83": "daily",
-  "17": "weekdays", "20": "weekdays", "36": "weekdays", "76": "weekdays",
-  "7": "throughSaturday", "63": "hospital", "75": "hospital", "130": "picnic",
-};
+const campusSchedules = new Map(directory.map(garage => [garage.lot, garage.visitorRate as Schedule]));
+// Lot 63 shares the hospital tariff if it returns to the campus feed.
+campusSchedules.set("63", "hospital");
 
 const clock = new Intl.DateTimeFormat("en-US", {
   timeZone: MADISON_TIME_ZONE, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
@@ -81,7 +80,7 @@ const zh: typeof en = {
 
 export function visitorRate(garage: Garage, source: Source, local: ReturnType<typeof madisonRateTime>, language: Language) {
   const t = language === "en" ? en : zh;
-  const schedule = source === "campus" ? campusSchedules[garage.lot ?? ""] ?? "unlisted"
+  const schedule = source === "campus" ? campusSchedules.get(garage.lot ?? "") ?? "unlisted"
     : garage.id === CITY_GARAGE.id ? "city" : "unlisted";
   const band = currentBand(schedule, local);
   const terms = t.schedules[schedule];
