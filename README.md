@@ -52,3 +52,7 @@ npm run dev
 ```
 
 Run `npm run update:buildings` to refresh the building directory, `npm test` to check the parking and search logic, and `npm run build` to generate the production site in `dist/`.
+
+### Optional Google Maps driving times
+
+Set `VITE_GOOGLE_MAPS_API_KEY` when building to show Google Maps driving estimates on the cards. Use a browser key restricted to the site's origins with Maps JavaScript API and Routes API enabled. The page requests location once per click and uses one traffic-aware matrix for the garages. Driving times determine arrival-time entry restrictions and visitor rates. Space counts come from the current parking snapshot. With no key, **Use my location** adds the chosen start point to recommendation links. Open a garage in Google Maps to see its ETA. The location is held only in page memory and can be cleared.

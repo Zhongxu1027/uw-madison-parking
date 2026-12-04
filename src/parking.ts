@@ -118,9 +118,10 @@ export function isStale(source: Source, feed: Feed, failed: boolean, now: number
   return failed || !Number.isFinite(age) || age >= 15 * 60_000;
 }
 
-export function navigationUrl(garage: Garage) {
+export function navigationUrl(garage: Garage, origin?: Coordinates) {
   const [longitude, latitude] = garage.coordinates;
   const destination = garage.id === CITY_GARAGE.id ? "415 N Lake St, Madison, WI" : `${latitude},${longitude}`;
   const query = new URLSearchParams({ api: "1", destination, travelmode: "driving" });
+  if (origin) query.set("origin", `${origin[1]},${origin[0]}`);
   return `https://www.google.com/maps/dir/?${query}`;
 }

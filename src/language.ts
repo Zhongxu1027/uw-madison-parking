@@ -23,6 +23,13 @@ const en = {
   asOf: (time: string) => `Updated ${time}`, campusShort: "UW", cityShort: "City",
   near: (name: string) => `Parking near ${name}`, checking: "Checking availability",
   counts: (available: number, total: number) => `${available} with visitor spaces · ${total} ${total === 1 ? "garage" : "garages"}`,
+  recommendedParking: "Recommended parking", closest: "Closest to destination",
+  mostSpaces: "Most spaces now", lowestRate: "Lowest current rate",
+  noRecommendation: "No reliable recommendation", spacesNow: "Open spaces now",
+  driveTime: "Drive to garage", arrivalRate: "Rate at arrival", lowestArrival: "Lowest rate at arrival",
+  estimatedWalk: "Estimated walk", visitorRateNow: "Current visitor rate", checkPostedRate: "Check posted rate",
+  walkDestination: (name: string) => `Walk from each garage to ${name}`,
+  walkSummary: (minutes: number, distance: number, km: boolean) => `${minutes} min · ${distance} ${km ? "km" : "m"}`,
   sortLabel: "How garages are sorted",
   sort: "Open spaces are listed by walking time. Garages without a current count appear first if closer than the nearest confirmed space. Full and entry-restricted garages appear last.",
   campusError: "Campus parking counts are unavailable. ", campusHelp: "View public parking on the campus map",
@@ -62,6 +69,13 @@ const zh: typeof en = {
   asOf: time => `${time} 更新`, campusShort: "校内", cityShort: "市营",
   near: name => `${name} 附近的车库`, checking: "正在查询空位",
   counts: (available, total) => `${available} 处有位 · ${total} 处车库`,
+  recommendedParking: "推荐停车场", closest: "距离最近",
+  mostSpaces: "目前空位最多", lowestRate: "目前费率最低",
+  noRecommendation: "暂无可靠推荐", spacesNow: "目前空位",
+  driveTime: "开车到库", arrivalRate: "抵达时费率", lowestArrival: "抵达时费率最低",
+  estimatedWalk: "预计步行", visitorRateNow: "当前访客费率", checkPostedRate: "以现场标价为准",
+  walkDestination: name => `从各车库步行到 ${name}`,
+  walkSummary: (minutes, distance, km) => `${minutes} 分钟 · ${distance} ${km ? "公里" : "米"}`,
   sortLabel: "车库排序说明",
   sort: "有空位的车库按步行时间排序。如果空位未知的车库比最近的有位车库更近，会优先显示。已满或限制入场的排在最后。",
   campusError: "校内车位暂时无法更新。", campusHelp: "在官方校园地图查看公共停车图层",
@@ -96,8 +110,20 @@ export function formatMadisonTime(value: string, language: Language) {
   return Number.isFinite(time) ? timeFormats[language].format(time) : copy[language].unavailable;
 }
 
+function estimatedWalk(distance: number) {
+  const meters = distance * 1.3;
+  return { meters, minutes: Math.max(1, Math.round(meters / 80)) };
+}
+
 export function formatDistance(distance: number, language: Language) {
-  return copy[language].walkTime(Math.max(1, Math.round(distance * 1.3 / 80)));
+  return copy[language].walkTime(estimatedWalk(distance).minutes);
+}
+
+export function formatWalkEstimate(distance: number, language: Language) {
+  const { meters, minutes } = estimatedWalk(distance);
+  const roundedMeters = meters < 10 ? Math.round(meters) : Math.round(meters / 10) * 10;
+  const km = roundedMeters >= 1000;
+  return copy[language].walkSummary(minutes, km ? roundedMeters / 1000 : roundedMeters, km);
 }
 
 const cityHoursEn = "Open 24 hours. You can also enter from 400 N. Frances Street.";
@@ -118,4 +144,12 @@ export function formatHours(garage: Garage, language: Language) {
     .replace(/^Controlled at all times$/, "全天实施停车管理。")
     .replace(/Display the necessary UW annual (?:base lot )?permit for the lot or pay at the gated exit\./, "持对应的 UW 年度停车许可，访客可在闸机出口付费。")
     .replace("No visitor parking access allowed after 9 p.m.", "晚上 9 点后访客不能入场。");
+}
+
+export function formatDriveTime(duration: number, arrival: number, language: Language) {
+  const minutes = Math.ceil(duration / 60000);
+  const clock = new Intl.DateTimeFormat(language, {
+    timeZone: MADISON_TIME_ZONE, hour: "numeric", minute: "2-digit",
+  }).format(arrival);
+  return language === "en" ? `${minutes} min · ${clock}` : `${minutes} 分钟 · ${clock}`;
 }
