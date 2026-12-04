@@ -279,3 +279,12 @@ a, button, summary { outline-offset: 4px; }
   .recommendation-metrics { padding-top: 9px; gap: 0; }
   .recommendation-metrics div { padding: 6px 8px; }
 }
+
+.trip-controls { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px 20px; border-top:1px solid var(--line); margin-top:16px; padding-top:15px; }
+.trip-controls strong { display:flex; gap:7px; align-items:center; font-size:.94rem; }
+.trip-controls strong svg { color:var(--accent); }
+.trip-controls p { margin:3px 0 0; font-size:.83rem; color:var(--muted); }
+.trip-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.trip-actions button { border:1px solid #b9cdc3; border-radius:7px; padding:8px 12px; background:transparent; color:var(--accent-dark); font-weight:650; font-size:.85rem; }
+.trip-actions button:first-child { background:var(--accent-dark); color:white; border-color:var(--accent-dark); }
+.trip-actions button:disabled { opacity:.65; }

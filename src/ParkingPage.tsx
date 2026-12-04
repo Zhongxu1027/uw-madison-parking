@@ -10,6 +10,7 @@ import type { Feed, Garage, Source } from "./parking";
 import { copy, formatDistance, formatHours, formatMadisonTime, LANGUAGE_KEY, type Language } from "./language";
 import { readParking, newestFeed, type Snapshot } from "./parking-client";
 import { HOSPITAL_PARKING_URL, madisonRateTime, visitorRate } from "./visitor-rates";
+import { TripControls, useDriveTimes } from "./TripControls";
 import RecommendedParking from "./RecommendedParking";
 import BuildingSearch, { buildings } from "./BuildingSearch";
 import { countEvent } from "./analytics";
@@ -157,9 +158,11 @@ export default function ParkingPage() {
     const id = new URL(window.location.href).searchParams.get("b");
     return buildings.find(place => place.id === id) ?? null;
   });
+  const drive = useDriveTimes();
   const hasSelected = useRef(false);
   function chooseDestination(place: Building | null) {
     setDestination(place);
+    if (!place) drive.clear();
     const url = new URL(window.location.href);
     if (place) {
       url.searchParams.set("b", place.id);
@@ -277,9 +280,11 @@ export default function ParkingPage() {
         </section>
 
         <section className="parking" aria-labelledby="parking-title">
-          <BuildingSearch language={language} destination={destination} onChange={chooseDestination} />
+          <BuildingSearch language={language} destination={destination} onChange={chooseDestination}>
+            <TripControls language={language} drive={drive} garages={rows.map(row => row.garage)} />
+          </BuildingSearch>
 
-          {destination && <RecommendedParking rows={rows} rateTime={rateTime} buildingName={destination.name} language={language} />}
+          {destination && <RecommendedParking origin={drive.origin} trip={drive.trip} rows={rows} rateTime={rateTime} buildingName={destination.name} language={language} />}
 
           <div className="results-heading">
             <h2 id="parking-title">{destination ? t.near(destination.name) : t.all}</h2>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Check, MapPin, RotateCcw, Search, X } from "lucide-react";
 import data from "./data/buildings.json";
 import { popularDestinations, searchBuildings, type Building, type Shortcut } from "./buildings";
@@ -13,8 +13,8 @@ const shortcuts = popularDestinations.flatMap(labels => {
   return place ? [{ labels, place }] : [];
 });
 
-export default function BuildingSearch({ language, destination, onChange }: {
-  language: Language;
+export default function BuildingSearch({ language, destination, onChange, children }: {
+  language: Language; children?: ReactNode;
   destination: Building | null; onChange: (place: Building | null) => void;
 }) {
   const t = copy[language];
@@ -106,6 +106,7 @@ export default function BuildingSearch({ language, destination, onChange }: {
           {destination.address && ` · ${destination.address}`}</span>
         <a href={`${CAMPUS_MAP_URL}?initObj=${encodeURIComponent(destination.id)}`} rel="noreferrer" target="_blank">{t.mapPlace} <ArrowUpRight size={13} aria-hidden="true" /></a>
       </div>}
+      {destination && children}
     </div>
   );
 }

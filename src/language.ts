@@ -26,6 +26,7 @@ const en = {
   recommendedParking: "Recommended parking", closest: "Closest to destination",
   mostSpaces: "Most spaces now", lowestRate: "Lowest current rate",
   noRecommendation: "No reliable recommendation", spacesNow: "Open spaces now",
+  driveTime: "Drive to garage", arrivalRate: "Rate at arrival", lowestArrival: "Lowest rate at arrival",
   estimatedWalk: "Estimated walk", visitorRateNow: "Current visitor rate", checkPostedRate: "Check posted rate",
   walkDestination: (name: string) => `Walk from each garage to ${name}`,
   walkSummary: (minutes: number, distance: number, km: boolean) => `${minutes} min · ${distance} ${km ? "km" : "m"}`,
@@ -71,6 +72,7 @@ const zh: typeof en = {
   recommendedParking: "推荐停车场", closest: "距离最近",
   mostSpaces: "目前空位最多", lowestRate: "目前费率最低",
   noRecommendation: "暂无可靠推荐", spacesNow: "目前空位",
+  driveTime: "开车到库", arrivalRate: "抵达时费率", lowestArrival: "抵达时费率最低",
   estimatedWalk: "预计步行", visitorRateNow: "当前访客费率", checkPostedRate: "以现场标价为准",
   walkDestination: name => `从各车库步行到 ${name}`,
   walkSummary: (minutes, distance, km) => `${minutes} 分钟 · ${distance} ${km ? "公里" : "米"}`,
@@ -142,4 +144,12 @@ export function formatHours(garage: Garage, language: Language) {
     .replace(/^Controlled at all times$/, "全天实施停车管理。")
     .replace(/Display the necessary UW annual (?:base lot )?permit for the lot or pay at the gated exit\./, "持对应的 UW 年度停车许可，访客可在闸机出口付费。")
     .replace("No visitor parking access allowed after 9 p.m.", "晚上 9 点后访客不能入场。");
+}
+
+export function formatDriveTime(duration: number, arrival: number, language: Language) {
+  const minutes = Math.ceil(duration / 60000);
+  const clock = new Intl.DateTimeFormat(language, {
+    timeZone: MADISON_TIME_ZONE, hour: "numeric", minute: "2-digit",
+  }).format(arrival);
+  return language === "en" ? `${minutes} min · ${clock}` : `${minutes} 分钟 · ${clock}`;
 }

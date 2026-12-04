@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CITY_GARAGE, rankGarages, type Coordinates, type ParkingRow } from "../src/parking.ts";
+import { CITY_GARAGE, navigationUrl, rankGarages, type Coordinates, type ParkingRow } from "../src/parking.ts";
 import { formatWalkEstimate } from "../src/language.ts";
 import { compareUnitRates, recommendParking } from "../src/recommendations.ts";
 import { madisonRateTime, visitorRate } from "../src/visitor-rates.ts";
@@ -103,4 +103,36 @@ test("all three picks carry their own walking estimate, count and rate, includin
   assert.equal(formatWalkEstimate(94.91, "en"), "2 min · 120 m");
   assert.equal(formatWalkEstimate(883.74, "zh-CN"), "14 分钟 · 1.15 公里");
   assert.equal(formatWalkEstimate(763.50, "en"), "12 min · 990 m");
+});
+
+test("each garage uses its own driving ETA for rates with current counts kept intact", () => {
+  const departedAt = Date.parse("2026-12-05T16:20:00-06:00");
+  const rows = rankGarages([a, b], destination, departedAt);
+  const trip = { departedAt, durations: new Map([["A", 5 * 60000], ["B", 17 * 60000]]) };
+  const result = recommendParking(rows, madisonRateTime(departedAt), "en", trip);
+  assert.deepEqual(winners(result), ["A", "B", "B"]);
+  assert.equal(result.closest?.arrivalAt, departedAt + 5 * 60000);
+  assert.deepEqual(result.closest?.unitRate, { cents: 100, minutes: 30 });
+  assert.deepEqual(result.lowestRate?.unitRate, { cents: 100, minutes: 60 });
+  assert.equal(result.mostSpaces?.spaces, 68);
+});
+
+test("unroutable garages and entrances closed by arrival are skipped, zero-minute drives are valid", () => {
+  const departedAt = Date.parse("2026-12-05T20:55:00-06:00");
+  const lot = campus("R", "46", 0, 90);
+  lot.garage.hours = "No visitor parking access allowed after 9 p.m.";
+  const rows = rankGarages([lot, a, b], destination, departedAt);
+  const result = recommendParking(rows, madisonRateTime(departedAt), "en", {
+    departedAt, durations: new Map([["R", 6 * 60000], ["A", 0]]),
+  });
+  assert.deepEqual(winners(result), ["A", "A", "A"]);
+  assert.equal(result.closest?.driveMillis, 0);
+});
+
+test("driving links include the selected origin only when provided", () => {
+  const original = new URL(navigationUrl(a.garage));
+  const withLocation = new URL(navigationUrl(a.garage, [-89.5, 43.1]));
+  assert.equal(withLocation.searchParams.get("origin"), "43.1,-89.5");
+  withLocation.searchParams.delete("origin");
+  assert.equal(withLocation.href, original.href);
 });
