@@ -10,6 +10,7 @@ import type { Feed, Garage, Source } from "./parking";
 import { copy, formatDistance, formatHours, formatMadisonTime, LANGUAGE_KEY, type Language } from "./language";
 import { readParking, newestFeed, type Snapshot } from "./parking-client";
 import { HOSPITAL_PARKING_URL, madisonRateTime, visitorRate } from "./visitor-rates";
+import RecommendedParking from "./RecommendedParking";
 import BuildingSearch, { buildings } from "./BuildingSearch";
 import { countEvent } from "./analytics";
 import { walkingUrl, type Building } from "./buildings";
@@ -277,6 +278,8 @@ export default function ParkingPage() {
 
         <section className="parking" aria-labelledby="parking-title">
           <BuildingSearch language={language} destination={destination} onChange={chooseDestination} />
+
+          {destination && <RecommendedParking rows={rows} rateTime={rateTime} language={language} />}
 
           <div className="results-heading">
             <h2 id="parking-title">{destination ? t.near(destination.name) : t.all}</h2>

@@ -37,7 +37,7 @@ function currentBand(schedule: Schedule, { day, minute }: ReturnType<typeof madi
 }
 
 const en = {
-  halfHour: "$1 / 30 min", hour: "$1 / hour", cityHour: "$1.80 / hour", free: "Free", closed: "Closed", unlisted: "Check posted rate",
+  halfHour: "30 min", hour: "hour", free: "Free", closed: "Closed", unlisted: "Check posted rate",
   daytime: "Daytime", evening: "Evening", paidHours: "Paid hours",
   dayDetail: "First 3 hours, then $1/hour. $15 maximum for the daytime session.",
   picnicDetail: "First 3 hours, then $1/hour. $13 maximum.",
@@ -58,7 +58,7 @@ const en = {
 };
 
 const zh: typeof en = {
-  halfHour: "$1 / 半小时", hour: "$1 / 小时", cityHour: "$1.80 / 小时", free: "免费", closed: "已关闭", unlisted: "以现场标价为准",
+  halfHour: "半小时", hour: "小时", free: "免费", closed: "已关闭", unlisted: "以现场标价为准",
   daytime: "日间", evening: "夜间", paidHours: "收费时段",
   dayDetail: "前 3 小时按半小时计费，之后每小时 $1，日间时段最高 $15。",
   picnicDetail: "前 3 小时按半小时计费，之后每小时 $1，最高 $13。",
@@ -78,28 +78,45 @@ const zh: typeof en = {
   },
 };
 
+export type UnitRate = { cents: number; minutes: number };
+
+function billed(cents: number, minutes: 30 | 60, t: typeof en) {
+  const dollars = cents % 100 === 0 ? cents / 100 : (cents / 100).toFixed(2);
+  return { price: `$${dollars} / ${minutes === 30 ? t.halfHour : t.hour}`, unitRate: { cents, minutes } };
+}
+
 export function visitorRate(garage: Garage, source: Source, local: ReturnType<typeof madisonRateTime>, language: Language) {
   const t = language === "en" ? en : zh;
   const schedule = source === "campus" ? campusSchedules.get(garage.lot ?? "") ?? "unlisted"
     : garage.id === CITY_GARAGE.id ? "city" : "unlisted";
   const band = currentBand(schedule, local);
   const terms = t.schedules[schedule];
+  const halfHour = billed(100, 30, t);
+  const cityHour = billed(180, 60, t);
   const rates = {
-    daytime: [t.halfHour, t.dayDetail], picnicDay: [t.halfHour, t.picnicDetail], evening: [t.hour, t.eveningDetail],
-    free: [t.free, terms], closed: [t.closed, terms], unlisted: [t.unlisted, terms],
-    cityHourly: [t.cityHour, t.cityDetail], cityCapped: [t.cityHour, t.capDetail],
-  };
-  const [price, detail] = rates[band];
-  const otherRates = [];
+    daytime: [halfHour, t.dayDetail], picnicDay: [halfHour, t.picnicDetail],
+    evening: [billed(100, 60, t), t.eveningDetail],
+    free: [{ price: t.free, unitRate: { cents: 0, minutes: 60 } }, terms],
+    closed: [{ price: t.closed, unitRate: null }, terms], unlisted: [{ price: t.unlisted, unitRate: null }, terms],
+    cityHourly: [cityHour, t.cityDetail], cityCapped: [cityHour, t.capDetail],
+  } as const;
+  const [rate, detail] = rates[band];
+  const otherRates: string[][] = [];
+  function addOther(label: string, other: keyof typeof rates) {
+    const [rate, detail] = rates[other];
+    otherRates.push([label, rate.price, detail]);
+  }
   if (schedule === "picnic" && band !== "picnicDay") {
-    otherRates.push([t.paidHours, ...rates.picnicDay]);
+    addOther(t.paidHours, "picnicDay");
   }
   if (schedule !== "picnic" && schedule !== "unlisted" && schedule !== "city") {
-    if (band !== "daytime") otherRates.push([t.daytime, ...rates.daytime]);
-    if (band !== "evening") otherRates.push([t.evening, ...rates.evening]);
+    if (band !== "daytime") addOther(t.daytime, "daytime");
+    if (band !== "evening") addOther(t.evening, "evening");
   }
   return {
-    price, detail, otherRates, scheduleNote: detail === terms ? null : terms,
+    price: rate.price, detail, otherRates, scheduleNote: detail === terms ? null : terms,
+    // The city feed does not say whether its designated-event entry fee applies.
+    confirmedRate: schedule === "city" ? null : rate.unitRate,
     eventNote: schedule === "city" ? t.event : null,
     validation: source === "campus" && garage.lot === "75" ? t.hospitalValidation : null,
     url: source === "campus" ? UW_RATES_URL : CITY_GARAGE_URL,
