@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CITY_GARAGE, rankGarages, type Coordinates, type ParkingRow } from "../src/parking.ts";
+import { formatWalkEstimate } from "../src/language.ts";
 import { compareUnitRates, recommendParking } from "../src/recommendations.ts";
 import { madisonRateTime, visitorRate } from "../src/visitor-rates.ts";
 
@@ -90,4 +91,16 @@ test("a Madison rate boundary changes the lowest rate and preserves its original
   assert.equal(select(rows, destination, after).lowestRate?.garage.id, "A");
   const result = recommendParking(rankGarages(rows, destination, after), madisonRateTime(after), "zh-CN");
   assert.equal(result.lowestRate?.price, "$1 / 小时");
+});
+
+test("all three picks carry their own walking estimate, count and rate, including an unconfirmed rate", () => {
+  const { closest, mostSpaces, lowestRate } = select([a, b, c]);
+  assert.deepEqual([closest, mostSpaces, lowestRate].map(pick => [pick!.spaces, pick!.price]), [
+    [12, "$1 / 30 min"], [68, "$1 / 30 min"], [5, "Free"],
+  ]);
+  assert.ok(closest!.distance < lowestRate!.distance && lowestRate!.distance < mostSpaces!.distance);
+  assert.equal(select([campus("U", "999", 0, 6)]).closest!.unitRate, null);
+  assert.equal(formatWalkEstimate(94.91, "en"), "2 min · 120 m");
+  assert.equal(formatWalkEstimate(883.74, "zh-CN"), "14 分钟 · 1.15 公里");
+  assert.equal(formatWalkEstimate(763.50, "en"), "12 min · 990 m");
 });

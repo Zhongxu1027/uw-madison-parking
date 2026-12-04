@@ -256,24 +256,26 @@ a, button, summary { outline-offset: 4px; }
 }
 
 .recommendations { margin-top: 24px; }
-.recommendations h2 { margin: 0 0 12px; font-size: 1.45rem; letter-spacing: -.04em; }
+.recommendations h2 { margin: 0 0 5px; font-size: 1.45rem; letter-spacing: -.04em; }
+.recommendation-destination { display: flex; align-items: center; gap: 5px; margin: 0 0 14px; color: var(--muted); font-size: .875rem; }
+.recommendation-destination svg { flex: none; color: var(--accent); }
 .recommendation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-.recommendation-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 14px 16px 4px;
-  border: 1px solid #bad4ca;
-  border-radius: 13px;
-  background: #f2f8f5;
-}
-.recommendation-card h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; color: var(--accent-dark); font-size: .85rem; }
-.recommendation-card strong { font-size: 1.05rem; line-height: 1.3; }
-.recommendation-card p { margin: 4px 0 8px; color: var(--muted); font-size: .875rem; line-height: 1.4; }
-.recommendation-card .directions { margin: auto 0 0; padding-inline: 0; }
+.recommendation-card { display: flex; flex-direction: column; min-width: 0; padding: 16px 16px 2px; border: 1px solid #c9d9d1; border-radius: 13px; background: #fffefa; }
+.recommendation-card h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--accent-dark); font-size: .875rem; }
+.recommendation-card strong { font-size: 1.1rem; line-height: 1.35; }
+.recommendation-card p { color: var(--muted); font-size: .875rem; }
+.recommendation-metrics { display: grid; gap: 2px; margin: auto 0 8px; padding-top: 14px; }
+.recommendation-metrics div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 8px; border-radius: 6px; font-size: .875rem; }
+.recommendation-metrics dt { color: var(--muted); }
+.recommendation-metrics dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.recommendation-metrics .winning-metric { background: #e8f3ed; }
+.winning-metric dt, .winning-metric dd { color: var(--accent-dark); font-weight: 720; }
+.recommendation-card .directions { margin: 0; padding-inline: 0; border-top: 1px solid #e5ebe5; }
 @media (max-width: 660px) {
   .recommendations { margin-top: 16px; }
   .recommendations h2 { font-size: 1.25rem; }
   .recommendation-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .recommendation-card { padding: 12px 13px 2px; }
+  .recommendation-card { padding: 13px 14px 2px; }
+  .recommendation-metrics { padding-top: 9px; gap: 0; }
+  .recommendation-metrics div { padding: 6px 8px; }
 }

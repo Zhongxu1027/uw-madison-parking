@@ -279,7 +279,7 @@ export default function ParkingPage() {
         <section className="parking" aria-labelledby="parking-title">
           <BuildingSearch language={language} destination={destination} onChange={chooseDestination} />
 
-          {destination && <RecommendedParking rows={rows} rateTime={rateTime} language={language} />}
+          {destination && <RecommendedParking rows={rows} rateTime={rateTime} buildingName={destination.name} language={language} />}
 
           <div className="results-heading">
             <h2 id="parking-title">{destination ? t.near(destination.name) : t.all}</h2>
