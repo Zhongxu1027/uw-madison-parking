@@ -20,9 +20,23 @@ A Cloudflare Worker on the Free plan checks both parking feeds every minute. A S
 
 On December 1, 2026, the campus feed included Lot 75 and Lot 130 with `properties.availability` set to `null`. Their cards identify the missing count and display a numeric count as soon as UW supplies one.
 
+## Parking trends and estimates
+
+**View trend** opens the last two hours of measured spaces and the next hour of estimates. Move over the chart or focus it and use the arrow keys to inspect individual readings. The solid line shows observations and the dashed line shows estimates. Current counts still determine sorting and recommendations.
+
+The Worker keeps eight weeks of measurements in the existing Durable Object. Every five-minute interval retains the latest valid count for each garage, including zero. UW observations use their check time. City observations use their publication time, so checking the same release twice adds no points. Failed, stale and undated city readings are excluded.
+
+For each garage the Worker matches the latest reading and each target time to observations within five minutes on previous Madison dates. Weekdays and weekends are compared separately. The median change across matched dates is added to the current count and rounded to a nonnegative integer. Each of the 15, 30 and 60 minute estimates requires at least three distinct matching dates. A garage may have enough data for only some horizons. Entry restrictions at the target time take priority. Events and temporary closures can still change availability.
+
+The live `/parking.json` response adds an optional `outlook` to each garage with a valid reading. It contains `asOf`, `weekend`, two hours of `history` and three `forecasts` with target times, counts, sample days and entry restrictions. Outlook timestamps are Unix milliseconds. Older snapshots and the Pages backup work without this field.
+
+The Worker saves the first available forecasts in each five-minute interval and checks them against later official counts in the corresponding target interval. Each feed's `accuracy` reports matched sample counts and rolling mean absolute errors in spaces over 56 days. Compare `mae` with `baselineMae` for the same observations to see whether the forecasts improve on holding the current count constant. Lower values indicate smaller errors. Results appear only after forecasts can be scored.
+
 ## Feed alerts and usage statistics
 
 The **Check parking feed freshness** workflow checks the deployed endpoint hourly. It uses the `PARKING_API_URL` repository variable when set, otherwise the Pages snapshot. A failed request, an empty source, or a reading at least 15 minutes old opens a GitHub issue. For city data the check also considers the publication time when supplied. Subsequent failures share the open issue, which closes after recovery. Enable issue notifications for the repository to receive alerts.
+
+When checking the live Worker, the workflow also checks whether valid observations reached history and whether the three estimates respect their sample thresholds. It logs the error comparisons when available. The initial collection period is a healthy state.
 
 Set the public `GOATCOUNTER_ENDPOINT` repository variable to your GoatCounter site's HTTPS `/count` URL and rebuild Pages to enable counting. For a local build use `VITE_GOATCOUNTER_ENDPOINT`. An empty endpoint disables collection. The frontend sends fixed event names and public building IDs and omits cookies, referrers, search terms and page URLs. [GoatCounter counting endpoint](https://www.goatcounter.com/help/pixel)
 
@@ -52,3 +66,5 @@ npm run dev
 ```
 
 Run `npm run update:buildings` to refresh the building directory, `npm test` to check the parking and search logic, and `npm run build` to generate the production site in `dist/`.
+
+To exercise history locally, run `npm ci --prefix worker` and `npm run dev --prefix worker`. Start the frontend in a second terminal with `VITE_PARKING_API_URL=http://127.0.0.1:8787/parking.json npm run dev`. Local storage starts independently of production. Request `http://127.0.0.1:8787/__scheduled` to simulate a scheduled check or leave the page visible for minute-by-minute polling. The automated tests use an in-memory SQLite database to check multi-day patterns without waiting or writing to the live service.

@@ -38,7 +38,7 @@ jobs:
           issue=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
             --jq '.[] | select(.title == "Parking feed freshness alert") | .number')
           if [[ "$OUTCOME" == "failure" && -z "$issue" ]]; then
-            echo "The hourly check could not read fresh data for both parking sources. The [workflow log]($RUN_URL) identifies the failure. This issue closes automatically when both feeds recover." > "$RUNNER_TEMP/outage.md"
+            echo "The hourly check found a problem with parking data, history or forecasts. The [workflow log]($RUN_URL) identifies the failure. This issue closes automatically after recovery." > "$RUNNER_TEMP/outage.md"
             gh issue create --title "$title" --body-file "$RUNNER_TEMP/outage.md"
           elif [[ "$OUTCOME" == "success" && -n "$issue" ]]; then
             gh issue close "$issue"

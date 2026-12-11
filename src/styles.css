@@ -254,3 +254,49 @@ a, button, summary { outline-offset: 4px; }
   .header-actions { margin-left: auto; gap: 10px; }
   .language-switch button { padding-inline: 8px; }
 }
+
+.garage-outlook {
+  margin: 0 0 9px;
+  padding: 0 12px 11px;
+  border-radius: 8px;
+  background: #eff6f4;
+  color: #374e49;
+  font-size: .77rem;
+  font-variant-numeric: tabular-nums;
+}
+.card-main + .garage-outlook { margin-top: 9px; }
+.outlook-heading, .outlook-heading strong, .outlook-heading button, .outlook-progress, .trend-legend, .trend-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.outlook-heading { justify-content: space-between; flex-wrap: wrap; color: var(--accent-dark); }
+.outlook-heading strong { font-size: .81rem; }
+.outlook-heading button { min-height: 37px; padding: 0; border: none; background: none; font-weight: 650; color: var(--accent-dark); }
+.outlook-heading button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.outlook-heading button[aria-expanded=true] svg { transform: rotate(180deg); }
+.outlook-progress { gap: 9px; line-height: 1.5; }
+.outlook-progress span { display: flex; gap: 3px; }
+.outlook-progress i { width: 10px; height: 5px; background: #c9ddd8; border-radius: 2px; }
+.outlook-progress .recorded { background: var(--accent); }
+.forecast-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+.forecast-values > div { display: grid; gap: 4px; align-content: start; }
+.forecast-values > div + div { border-left: 1px solid #cddfdb; }
+.forecast-values strong, .forecast-note { font-size: 1rem; line-height: 1.2rem; }
+.forecast-note { font-size: .78rem; font-weight: 650; }
+.trend-panel { margin-top: 11px; padding-top: 10px; border-top: 1px solid #d2e2df; font-size: .72rem; }
+.trend-legend { gap: 10px; flex-wrap: wrap; }
+.trend-legend span:first-child::before, .trend-legend span:nth-child(2)::before { content: ""; width: 15px; border-top: 2px solid var(--accent); }
+.trend-legend span:nth-child(2)::before { border-top: 2px dashed #865412; }
+.trend-legend span:last-child { margin-left: auto; color: var(--accent-dark); font-weight: 750; }
+.trend-legend span.predicted:last-child { color: #865412; }
+.trend-plot { display: block; width: 100%; margin: 8px 0; cursor: crosshair; touch-action: pan-y; }
+.trend-plot text { fill: #48625c; font-size: 10.5px; }
+.trend-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.trend-line.predicted { stroke: #865412; stroke-dasharray: 4 4; }
+.sample-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 0; margin: 10px 0; }
+.sample-days strong { grid-column: 1 / -1; }
+.sample-days span { text-align: center; }
+.sample-days span + span { border-left: 1px solid #cddfdb; }
+.sample-days b { display: block; margin-top: 2px; }
+.trend-panel p { margin: 6px 0 0; line-height: 1.5; }

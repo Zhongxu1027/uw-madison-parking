@@ -11,6 +11,7 @@ import { copy, formatDistance, formatHours, formatMadisonTime, LANGUAGE_KEY, typ
 import { readParking, newestFeed, type Snapshot } from "./parking-client";
 import { HOSPITAL_PARKING_URL, madisonRateTime, visitorRate } from "./visitor-rates";
 import BuildingSearch, { buildings } from "./BuildingSearch";
+import GarageOutlook from "./GarageOutlook";
 import { countEvent } from "./analytics";
 import { walkingUrl, type Building } from "./buildings";
 import campusDirectory from "./data/garages.json";
@@ -96,6 +97,7 @@ function GarageCard({ row, rateTime, destination, language }: {
       </p>}
       {hasLateEntryRestriction(garage) && <p className="restriction"><Clock3 size={14} aria-hidden="true" />{t.restriction}</p>}
       {distance !== null && <div className="distance">{formatDistance(distance, language)}</div>}
+      {count !== null && garage.outlook && <GarageOutlook outlook={garage.outlook} language={language} />}
       <div className="visitor-rate">
         <div className="rate-heading">
           <span>{t.currentRate}</span>

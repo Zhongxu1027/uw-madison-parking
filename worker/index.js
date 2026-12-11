@@ -1,11 +1,17 @@
 import { DurableObject } from "cloudflare:workers";
 import { loadParking } from "../scripts/parking-feeds.ts";
+import { initializeHistory, recordAndForecast } from "./outlook.ts";
 
 const MINUTE = 60_000;
 const SNAPSHOT = "latest-parking";
 
 export class ParkingData extends DurableObject {
   pending = null;
+
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => initializeHistory(ctx.storage.sql));
+  }
 
   async latest() {
     const minute = Math.floor(Date.now() / MINUTE);
@@ -24,13 +30,22 @@ export class ParkingData extends DurableObject {
   async collect(minute, previous) {
     const result = await loadParking();
     const failed = [];
+    const now = Date.now();
     for (const source of ["campus", "city"]) {
+      // Run only on this collection's response. A fallback is never a new observation.
+      try {
+        result[source] = this.ctx.storage.transactionSync(() =>
+          recordAndForecast(this.ctx.storage.sql, source, result[source], now));
+      } catch (error) {
+        console.error("Parking history update failed", source, error);
+      }
       if (!result[source]) {
         failed.push(source);
-        result[source] = previous?.[source] ?? null;
+        const last = previous?.[source];
+        result[source] = last ? { ...last, garages: last.garages.map(({ outlook, ...garage }) => garage) } : null;
       }
     }
-    const snapshot = { ...result, failed, minute, attemptedAt: new Date().toISOString() };
+    const snapshot = { ...result, failed, minute, attemptedAt: new Date(now).toISOString() };
     await this.ctx.storage.put(SNAPSHOT, snapshot);
     return snapshot;
   }

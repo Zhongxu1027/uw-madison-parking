@@ -7,6 +7,25 @@ export const CITY_AVAILABILITY_URL = "https://www.cityofmadison.com/parking/gara
 
 export type Coordinates = readonly [longitude: number, latitude: number];
 
+export const FORECAST_MINUTES = [15, 30, 60] as const;
+export const MIN_SAMPLE_DAYS = 3;
+
+// Times in an outlook are Unix milliseconds, including across a clock change.
+export type Reading = { at: number; available: number };
+export type Forecast = {
+  minutes: typeof FORECAST_MINUTES[number];
+  at: number;
+  available: number | null;
+  sampleDays: number;
+  restricted: boolean;
+};
+export type Outlook = {
+  asOf: number;
+  weekend: boolean;
+  history: Reading[];
+  forecasts: Forecast[];
+};
+
 export type Garage = {
   id: string;
   lot: string | null;
@@ -15,12 +34,14 @@ export type Garage = {
   hours: string;
   coordinates: Coordinates;
   available: number | null;
+  outlook?: Outlook;
 };
 
 export type Feed = {
   checkedAt: string;
   publishedAt: string | null;
   garages: Garage[];
+  accuracy?: { minutes: number; samples: number; mae: number; baselineMae: number }[];
 };
 
 export type Source = "campus" | "city";
