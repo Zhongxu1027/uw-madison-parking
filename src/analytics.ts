@@ -2,7 +2,7 @@ type ParkingEvent = "page-open" | "first-selection" | "route-walk" | "route-driv
 
 export function countEvent(event: ParkingEvent) {
   const endpoint = import.meta.env.VITE_GOATCOUNTER_ENDPOINT;
-  if (!endpoint || navigator.doNotTrack === "1") return;
+  if (!endpoint || !navigator.onLine || navigator.doNotTrack === "1") return;
   let url: URL;
   try {
     url = new URL(endpoint);

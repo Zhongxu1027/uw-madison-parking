@@ -274,7 +274,12 @@ test("new readings do not erase saved locations or display stale data after a fa
     city: { ...snapshot.city, publishedAt: new Date(at - 20 * time).toISOString() },
   } }));
   await page.locator(".refresh").click();
-  await expect(page.locator(".freshness")).toContainText("Partial updates");
+  await expect(page.locator(".freshness")).toContainText("City delayed");
+  await expect(page.locator(".source-delay a")).toHaveAttribute("href", /cityofmadison.com/);
+  await card(page, "campus-17").locator(".card-trigger").click();
+  await expect(page.locator(".source-delay")).toHaveCount(0);
+  await page.locator(".back").click();
+  await expect(page.locator(".source-delay")).toBeVisible();
   await expect(row).toContainText("No live count");
   await expect(card(page, "city-5")).toContainText("Stale");
   await expect(page.locator(".parking-card")).toHaveCount(16);
@@ -366,6 +371,9 @@ test.describe("offline support", () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByText("Offline", { exact: true })).toBeVisible();
+    await expect(page.locator(".refresh")).toBeDisabled();
+    const resources = await page.evaluate(() => performance.getEntriesByType("resource").map(r => r.name));
+    expect(resources.filter(url => url.includes("parking.json"))).toEqual([]);
     await expect(page.locator(".landmark").first()).toBeVisible();
     await expect(page.locator(".parking-card .count-block.open")).toHaveCount(0);
     await page.getByRole("button", { name: "My car", exact: true }).click();

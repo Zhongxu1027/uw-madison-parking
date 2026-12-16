@@ -24,12 +24,13 @@ export function feedHealth({ states, now, offline, pending, language }: Omit<Sta
   const fresh = sources.flatMap(source => {
     const { feed, failed } = states[source];
     if (offline || !feed?.garages.length || isStale(source, feed, failed, now)) return [];
-    return [Date.parse(source === "campus" ? feed.checkedAt : feed.publishedAt ?? feed.checkedAt)];
+    return [{ source, time: Date.parse(source === "campus" ? feed.checkedAt : feed.publishedAt ?? feed.checkedAt) }];
   });
-  const current = fresh.length === sources.length, partial = fresh.length === 1;
-  const text = offline ? u.offline : pending ? u.counting : current ? t.asOf(clock(Math.min(...fresh), language)) :
-    partial ? u.limitedData : u.staleData;
-  return { current, partial, text };
+  const current = fresh.length === sources.length;
+  const delayed = fresh.length === 1 ? sources.find(source => source !== fresh[0].source) : undefined;
+  const text = offline ? u.offline : pending ? u.counting : current ? t.asOf(clock(Math.min(...fresh.map(r => r.time)), language)) :
+    delayed === "city" ? u.cityDelayed : delayed === "campus" ? u.campusDelayed : u.staleData;
+  return { current, delayed, text };
 }
 
 export function DataStatus(props: StatusProps) {
@@ -37,7 +38,7 @@ export function DataStatus(props: StatusProps) {
   const [open, setOpen] = useState(false);
   const u = ui[language], t = copy[language], health = feedHealth(props);
   const refresh = <button type="button" className="icon-button refresh" aria-label={busy ? t.refreshing : t.refresh}
-    title={t.refresh} disabled={busy} onClick={onRefresh}><RefreshCw size={16} className={busy ? "spinning" : ""} /></button>;
+    title={offline ? u.offline : t.refresh} disabled={busy || offline} onClick={onRefresh}><RefreshCw size={16} className={busy ? "spinning" : ""} /></button>;
 
   return <>
     <div className={"freshness " + (pending ? "waiting" : health.current ? "connected" : "delayed")}>

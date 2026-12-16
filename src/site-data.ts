@@ -17,7 +17,7 @@ const emptyFeed: FeedState = { feed: null, failed: false };
 
 export function useParking() {
   const [states, setStates] = useState<SourceStates>({ campus: emptyFeed, city: emptyFeed });
-  const [busy, setBusy] = useState(true);
+  const [busy, setBusy] = useState(() => navigator.onLine);
   const [slow, setSlow] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [offline, setOffline] = useState(() => !navigator.onLine);
@@ -25,7 +25,7 @@ export function useParking() {
   const lastStarted = useRef(0);
 
   const refresh = useCallback(async () => {
-    if (inFlight.current) return false;
+    if (inFlight.current || !navigator.onLine) return false;
     const request = new AbortController();
     inFlight.current = request;
     lastStarted.current = Date.now();
@@ -61,12 +61,18 @@ export function useParking() {
       const time = Date.now();
       setNow(time);
       const elapsed = time - lastStarted.current;
-      if (!inFlight.current && (elapsed >= MINUTE || elapsed < 0)) void refresh();
+      if (navigator.onLine && !inFlight.current && (elapsed >= MINUTE || elapsed < 0)) void refresh();
       const wait = MINUTE - (time - lastStarted.current);
       timer = window.setTimeout(tick, Math.max(50, Math.min(MINUTE - time % MINUTE, wait > 0 ? wait : MINUTE)));
     };
     const online = () => { setOffline(false); lastStarted.current = 0; tick(); };
-    const offline = () => { setOffline(true); setNow(Date.now()); };
+    const offline = () => {
+      inFlight.current?.abort();
+      inFlight.current = null;
+      setBusy(false);
+      setOffline(true);
+      setNow(Date.now());
+    };
     tick();
     document.addEventListener("visibilitychange", tick);
     window.addEventListener("online", online);

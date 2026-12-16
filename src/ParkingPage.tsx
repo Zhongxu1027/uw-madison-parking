@@ -11,7 +11,7 @@ import { mapBounds, project } from "./map/geometry";
 import { walkingRoutes } from "./map/walking";
 import Modal from "./Modal";
 import { ParkingCard, ParkingDetails } from "./ParkingResults";
-import { CAMPUS_MAP_URL, type Coordinates } from "./parking";
+import { CAMPUS_MAP_URL, CITY_AVAILABILITY_URL, type Coordinates } from "./parking";
 import { usePersonal } from "./personal";
 import {
   activeFilterCount, arrivalTime, clock, DEFAULT_FILTERS, DEFAULT_STAY, filterParking, isLater,
@@ -85,6 +85,9 @@ export default function ParkingPage() {
   const start = arrivalTime(visit.arrival, now);
   const hasFilters = activeFilterCount(applied) > 0;
   const health = feedHealth({ ...parking, language });
+  const delayed = health.delayed;
+  const affected = !delayed || (selected ? selected.source === delayed : scope.some(row =>
+    row.source === delayed && (applied.source === "all" || applied.source === delayed) && (!applied.charging || row.charging)));
 
   useEffect(() => {
     if ("at" in visit.arrival && visit.arrival.at <= now) {
@@ -312,8 +315,14 @@ export default function ParkingPage() {
         onSelect={openDetails} onDestination={chooseDestination} locating={locating} onLocate={() => locate()} />
       <section ref={list} inert={expanded} className="result-panel" aria-label={u.lots}>
         {person.blocked && <p role="status" className="notice"><CircleAlert size={16} />{u.deviceOnly}</p>}
-        {!pending && !health.current && !returning && <p role="status" className="notice"><CircleAlert size={16} />
-          {parking.offline ? u.offlineHint : health.partial ? u.partialData : u.noData}
+        {!pending && !health.current && !returning && affected && <p role="status" className={"notice" + (delayed ? " source-delay" : "")}>
+          <CircleAlert size={16} />
+          {delayed ? <>
+            <span>{u.sourceDelay[delayed]}</span>
+            <a href={delayed === "campus" ? CAMPUS_MAP_URL : CITY_AVAILABILITY_URL} target="_blank" rel="noreferrer">
+              {u.checkSource}<ArrowUpRight size={13} />
+            </a>
+          </> : parking.offline ? u.offlineHint : u.noData}
         </p>}
         {selected ? <ParkingDetails {...itemProps(selected)} start={start} carNote={car?.id === selected.garage.id ? car.note : ""} destination={destination} onBack={back}
           onPark={() => { setParkId(selected.garage.id); setDialog("car"); }} onShare={share} /> :
