@@ -6,7 +6,7 @@ Use the [parking finder](https://zhongxu1027.github.io/uw-madison-parking/) to c
 
 - Search buildings, departments, streets, campus numbers or lots. Press `/` for search, use the arrow keys to choose a result and Enter to confirm. Choose a popular or recent destination from the search box.
 - Set arrival to now, 15, 30 or 60 minutes from now, or a Madison date and time within seven days. The default stay is two hours. Durations range from 30 minutes to 24 hours.
-- Filter by spaces, total parking cost, walking time, operator or visitor EV charging. Sort by distance, spaces, price or lot number. When forecasts are unavailable, the planner offers price and distance comparisons and pauses space filters.
+- Filter by spaces, total parking cost, walking time, operator or visitor EV charging. Sort by distance, spaces, price or lot number. When the selected garages have no current counts or arrival forecasts, the planner keeps price and walking comparisons available and pauses space filters.
 - Compare spaces and estimated total prices side by side. Selecting a building adds walk times. Open any row to check the cost breakdown, entry rules, vehicle clearances and trends. Use **Directions** on the row to start navigation.
 - **Share** copies a link with the building (`b`), facility (`lot`), arrival delay (`in`) or Unix time in milliseconds (`at`), and duration in minutes (`stay`). Past arrivals revert to the present. Filters, personal notes and unrelated URL parameters are omitted.
 
@@ -44,25 +44,35 @@ out geom;
 
 Building names, addresses, coordinates, and departments come from the campus map. The search index covers the buildings in the official directory. [UW building data](https://www.map.wisc.edu/api/v1/buildings) · [Campus building directory](https://www.map.wisc.edu/buildings/)
 
-A Cloudflare Worker on the Free plan checks both parking feeds every minute. A SQLite-backed Durable Object stores the latest readings and shares them between the scheduled job and visitors. If either source fails, the service keeps that source’s last successful reading and its original timestamp. The site shows the city’s publication time separately from the time it checked the feed. All times are local to Madison. [Campus parking feed](https://www.map.wisc.edu/api/v1/parking) · [City parking feed](https://www.cityofmadison.com/parking/data/ramp-availability.json)
+A Cloudflare Worker on the Free plan checks both parking feeds every minute. A SQLite-backed Durable Object stores the latest readings and shares them between the scheduled job and visitors. If a request fails, the service keeps the directory and previous timestamp while hiding that source’s counts. The site shows the city’s publication time separately from the time it checked the feed. All times are local to Madison. [Campus parking feed](https://www.map.wisc.edu/api/v1/parking) · [City parking feed](https://www.cityofmadison.com/parking/data/ramp-availability.json)
 
-When UW publishes a missing count, the app displays no numeric availability. The local directory keeps omitted facilities accessible for saved places and rates. Refresh failures, readings at least 15 minutes old and implausible future timestamps suppress counts. Open the timestamp in the header to check each source.
+### How to read the counts
+
+Open **Updates & sources** in the header or **Details** in a data warning. UW supplies no publication timestamp. “Checked” records when the service fetched the data. The city provides its own publication time. These are estimates of visitor spaces. Check the entrance sign before parking. [UW visitor counts](https://transportation.wisc.edu/parking-lots/lot-occupancy-count/) · [City availability](https://www.cityofmadison.com/parking/garages-lots/current-hourly-parking-availability)
+
+The two sources recover independently. [The service](worker/quality.ts) uses the following checks, which are site heuristics and can pause a genuinely quiet source.
+
+- A campus hold starts when at least five comparable garages have unchanged counts across 90 minutes with no gap over 15 minutes. Reordering the directory or dropping a count does not establish recovery. Two polls in different minutes with counts changed from the held baseline and at least five comparable garages release the hold. A single full garage remains a valid zero.
+- A city change of 200 or more spaces within 15 minutes needs confirmation from another publication. A return to the earlier range also clears the hold. The service checks the [926 public spaces listed by the city](https://www.cityofmadison.com/parking/garages-lots/state-street-campus-garage), rejects conflicting or regressive timestamps and never treats a repeated poll as a new publication.
+- A missing count stays blank. The service hides failed, undated city, future and expired readings. The age limit is 15 minutes. Directory entries, walking estimates, rates, directions and saved places remain usable.
+
+A held source has an `issue` with a `reason` and an optional `since` time. Its counts are null and it carries no forecasts, history or accuracy summaries. The client also rejects numbers in responses without the current `qualityVersion`. Visible pages check again every minute and restore counts automatically.
 
 ## Parking trends and estimates
 
 **View trend** opens the last two hours of measured spaces and the next hour of estimates. Move over the chart or focus it and use the arrow keys to inspect individual readings. The solid line shows observations and the dashed line shows estimates. Arrive now uses observed counts. Relative arrival times use eligible forecasts that align with the requested time. A current observation is labeled separately when a forecast is missing.
 
-The Worker keeps eight weeks of measurements in the existing Durable Object. Every five-minute interval retains the latest valid count for each garage, including zero. UW observations use their check time. City observations use their publication time, so checking the same release twice adds no points. Failed, stale and undated city readings are excluded.
+The Worker keeps eight weeks of measurements in the existing Durable Object. Every five-minute interval retains the latest valid count for each garage, including zero. UW observations use their check time. City observations use their publication time, so checking the same release twice adds no points. Failed, stale and undated city readings are excluded. Numeric observations from suspect periods remain in the original five-minute history. Separate quality metadata marks the affected windows, including the start of a freeze before it was detected. On first use the Worker checks the existing history without rewriting it. Held observations do not enter displayed trends or future matches.
 
 For each garage the Worker matches the latest reading and each target time to observations within five minutes on previous Madison dates. Weekdays and weekends are compared separately. The median change across matched dates is added to the current count and rounded to a nonnegative integer. Each of the 15, 30 and 60 minute estimates requires at least three distinct matching dates. A garage may have enough data for only some horizons. Entry restrictions at the target time take priority. Events and temporary closures can still change availability.
 
 The live `/parking.json` response adds an optional `outlook` to each garage with a valid reading. It contains `asOf`, `weekend`, two hours of `history` and three `forecasts` with target times, counts, sample days and entry restrictions. Outlook timestamps are Unix milliseconds. Older snapshots and the Pages backup work without this field.
 
-The Worker saves the first available forecasts in each five-minute interval and checks them against later official counts in the corresponding target interval. Each feed's `accuracy` reports matched sample counts and rolling mean absolute errors in spaces over 56 days. Compare `mae` with `baselineMae` for the same observations to see whether the forecasts improve on holding the current count constant. Lower values indicate smaller errors. Results appear only after forecasts can be scored.
+The Worker saves the first available forecasts in each five-minute interval and checks them against later official counts in the corresponding target interval. Each feed's `accuracy` reports matched sample counts and rolling mean absolute errors in spaces over 56 days. Compare `mae` with `baselineMae` for the same observations to see whether the forecasts improve on holding the current count constant. Lower values indicate smaller errors. Campus scores remain provisional until counts change. Scores that overlap a hold are discarded. Results appear only after forecasts can be scored. Matching the upstream count does not verify how many spaces were physically free.
 
 ## Feed alerts and usage statistics
 
-The **Check parking feed freshness** workflow checks the deployed endpoint hourly. It uses the `PARKING_API_URL` repository variable when set, otherwise the Pages snapshot. A failed request, an empty source, or a reading at least 15 minutes old opens a GitHub issue. For city data the check also considers the publication time when supplied. Subsequent failures share the open issue, which closes after recovery. Enable issue notifications for the repository to receive alerts.
+The **Check parking feed freshness** workflow checks the deployed endpoint hourly. It uses the `PARKING_API_URL` repository variable when set, otherwise the Pages snapshot. A failed request, a quality hold, missing numeric data, a missing city publication time, or a reading at least 15 minutes old opens a GitHub issue. Subsequent failures share the open issue, which closes after recovery. Enable issue notifications for the repository to receive alerts.
 
 When checking the live Worker, the workflow also checks whether valid observations reached history and whether the three estimates respect their sample thresholds. It logs the error comparisons when available. The initial collection period is a healthy state.
 
@@ -72,7 +82,7 @@ Use totals for `building-<id>` to see destination choices and `route-walk` and `
 
 ## Deployment
 
-GitHub Pages hosts the website. The **Publish campus parking** GitHub Actions workflow builds the frontend and a static backup of the parking data. With the `PARKING_API_URL` repository variable set, the frontend checks the Worker every minute. If the Worker is unreachable, it marks the backup as stale and keeps any newer reading already on screen. Without that variable, it reads the Pages snapshot.
+GitHub Pages hosts the website. The **Publish campus parking** GitHub Actions workflow builds the frontend and a static backup of the parking data. With the `PARKING_API_URL` repository variable set, the frontend checks the Worker every minute. The backup uses the same checked Worker response and omits forecasts. If the Worker is unreachable, the app can still show the directory and hides live numbers. Without that variable, the browser reads the Pages snapshot and its build uses the project’s default Worker. Deploy the Worker before publishing frontend changes that require a new quality version.
 
 To deploy the data service to a Cloudflare Workers Free account, sign in to Wrangler and run the following from the repository root.
 

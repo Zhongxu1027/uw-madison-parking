@@ -102,7 +102,7 @@ test("weekend predictions across midnight use the correct local dates and target
   assert.ok(outlook.weekend);
   assert.deepEqual(outlook.forecasts.map(f => f.sampleDays), [3, 0, 0]);
   assert.equal(outlook.forecasts[0].available, 26);
-  const restricted = campus(friday + 11 * 60 * minute + 40 * minute, 20,
+  const restricted = campus(friday + 7 * day + 11 * 60 * minute + 40 * minute, 20,
     { ...lot, lot: "46", hours: "No visitor parking access allowed after 9 p.m." });
   assert.deepEqual(restricted.garages[0].outlook!.forecasts.map(f => f.restricted), [false, true, true]);
 });
@@ -114,13 +114,13 @@ test("Chicago weekday comparisons survive DST and repeated fall-back hours count
     campus(base, 50);
     campus(base + 30 * minute, 38);
   }
-  const monday = Date.parse("2026-11-02T09:00:00-06:00");
-  assert.equal(campus(monday, 15).garages[0].outlook!.forecasts[1].available, 3);
   for (const zone of ["-05:00", "-06:00"]) {
     const base = Date.parse("2026-11-01T01:10:00" + zone);
     campus(base, 50);
     campus(base + 15 * minute, 38);
   }
+  const monday = Date.parse("2026-11-02T09:00:00-06:00");
+  assert.equal(campus(monday, 15).garages[0].outlook!.forecasts[1].available, 3);
   const sunday = Date.parse("2026-11-08T01:10:00-06:00");
   assert.equal(campus(sunday, 70).garages[0].outlook!.forecasts[0].sampleDays, 1);
 });

@@ -1,7 +1,8 @@
 import {
-  FORECAST_MINUTES, isStale, MADISON_TIME_ZONE, MIN_SAMPLE_DAYS, needsEntryCheck,
+  FORECAST_MINUTES, isStale, MADISON_TIME_ZONE, MIN_SAMPLE_DAYS, needsEntryCheck, withhold,
   type Feed, type Forecast, type Garage, type Reading, type Source,
 } from "../src/parking.ts";
+import { checkQuality, excluded, initializeQuality, type Counts, type Review } from "./quality.ts";
 
 // A small subset of DurableObjectStorage.sql, also used with node:sqlite in tests.
 export type HistorySql = {
@@ -41,6 +42,12 @@ export function initializeHistory(sql: HistorySql) {
     PRIMARY KEY (source, bucket)
   )`);
   sql.exec("CREATE INDEX IF NOT EXISTS history_time ON parking_history(source, slot, bucket)");
+  initializeQuality(sql);
+  sql.exec(`CREATE TABLE IF NOT EXISTS provisional_scores (
+    source TEXT NOT NULL, observed INTEGER NOT NULL, minutes INTEGER NOT NULL,
+    samples INTEGER NOT NULL, error INTEGER NOT NULL, baseline INTEGER NOT NULL,
+    PRIMARY KEY (source, observed, minutes)
+  )`);
   sql.exec(`CREATE TABLE IF NOT EXISTS pending_forecasts (
     source TEXT NOT NULL, due INTEGER NOT NULL, minutes INTEGER NOT NULL, estimates TEXT NOT NULL,
     PRIMARY KEY (source, due, minutes)
@@ -99,16 +106,34 @@ function estimate(garage: Garage, start: Anchor, bases: Map<number, Sample>, sam
   return { minutes, at: target.at, available, sampleDays: changes.length, restricted };
 }
 
-type Counts = Record<string, [at: number, available: number]>;
-
 // Freeze the first forecast in each five-minute interval. Score it only once,
 // when an independent official observation lands in its target interval.
-function measureAccuracy(sql: HistorySql, source: Source, now: number, current: number, garages: Garage[]) {
+function measureAccuracy(sql: HistorySql, source: Source, now: number, current: number, garages: Garage[], review: Review) {
   const issue = bucket(now / MINUTE);
   const today = Math.floor(issue / DAY);
+  function addScore(observed: number, minutes: number, samples: number, error: number, baseline: number) {
+    sql.exec(`INSERT INTO forecast_errors VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(source, day, minutes) DO UPDATE SET samples = samples + excluded.samples,
+        error = error + excluded.error, baseline = baseline + excluded.baseline`,
+      source, Math.floor(observed / (DAY * MINUTE)), minutes, samples, error, baseline);
+  }
+
+  // A frozen run is only recognizable later. Commit scores from a multi-lot
+  // campus feed after its counts change, and discard scores touching a hold.
+  if (source === "campus") {
+    for (const row of sql.exec("SELECT * FROM provisional_scores WHERE source = ? AND observed < ?", source, review.since)) {
+      const observed = Number(row.observed), minutes = Number(row.minutes);
+      if (!excluded(review, observed - (minutes + STEP) * MINUTE, observed)) {
+        addScore(observed, minutes, Number(row.samples), Number(row.error), Number(row.baseline));
+      }
+    }
+    sql.exec("DELETE FROM provisional_scores WHERE source = ? AND observed < ?", source, review.since);
+  }
   const due = [...sql.exec("SELECT minutes, estimates FROM pending_forecasts WHERE source = ? AND due = ?",
     source, current)];
   for (const row of due) {
+    const minutes = Number(row.minutes);
+    if (excluded(review, (current - minutes) * MINUTE, now)) continue;
     const estimates: Record<string, [number, number]> = JSON.parse(String(row.estimates));
     let samples = 0, error = 0, baseline = 0;
     for (const { id, available } of garages) {
@@ -118,10 +143,11 @@ function measureAccuracy(sql: HistorySql, source: Source, now: number, current: 
       error += Math.abs(predicted - available);
       baseline += Math.abs(original - available);
     }
-    if (samples) sql.exec(`INSERT INTO forecast_errors VALUES (?, ?, ?, ?, ?, ?)
-      ON CONFLICT(source, day, minutes) DO UPDATE SET samples = samples + excluded.samples,
-        error = error + excluded.error, baseline = baseline + excluded.baseline`,
-      source, today, Number(row.minutes), samples, error, baseline);
+    if (!samples) continue;
+    if (source === "campus" && garages.length >= 5) {
+      sql.exec("INSERT OR IGNORE INTO provisional_scores VALUES (?, ?, ?, ?, ?, ?)",
+        source, now, minutes, samples, error, baseline);
+    } else addScore(now, minutes, samples, error, baseline);
   }
   sql.exec("DELETE FROM pending_forecasts WHERE source = ? AND due <= ?", source, current);
   sql.exec("DELETE FROM forecast_errors WHERE source = ? AND day <= ?", source, today - HISTORY_DAYS);
@@ -142,12 +168,12 @@ function measureAccuracy(sql: HistorySql, source: Source, now: number, current: 
       mae: Number(row.mae), baselineMae: Number(row.baselineMae) }));
 }
 
-function samplesByGarage(rows: Iterable<Record<string, unknown>>, earliest: number, latest: number) {
+function samplesByGarage(rows: Iterable<Record<string, unknown>>, earliest: number, latest: number, review: Review) {
   const groups = new Map<string, Sample[]>();
   for (const row of rows) {
     const counts: Counts = JSON.parse(String(row.readings));
     for (const [id, [at, available]] of Object.entries(counts)) {
-      if (at < earliest || at > latest) continue;
+      if (at < earliest || at > latest || excluded(review, at)) continue;
       const samples = groups.get(id) ?? [];
       samples.push({ at, available, wall: Math.floor(at / MINUTE) + Number(row.offset) });
       groups.set(id, samples);
@@ -161,7 +187,9 @@ export function recordAndForecast(sql: HistorySql, source: Source, feed: Feed | 
   sql.exec("DELETE FROM parking_history WHERE source = ? AND bucket < ?", source, bucket(oldest / MINUTE));
   if (!feed || isStale(source, feed, false, now)) return feed;
   const at = Date.parse((source === "city" ? feed.publishedAt : feed.checkedAt) ?? "");
-  if (!Number.isFinite(at) || at > now || Date.parse(feed.checkedAt) > now) return feed;
+  if (!Number.isFinite(at) || at > now || Date.parse(feed.checkedAt) > now || at > Date.parse(feed.checkedAt)) {
+    return withhold(feed, { reason: "unverified" });
+  }
 
   const readings: Counts = {};
   for (const { id, available } of feed.garages) {
@@ -169,6 +197,8 @@ export function recordAndForecast(sql: HistorySql, source: Source, feed: Feed | 
   }
   if (!Object.keys(readings).length) return feed;
 
+  const review = checkQuality(sql, source, at, readings, oldest);
+  if (review.reject && review.issue) return withhold(feed, review.issue);
   const start = anchor(at);
   const current = bucket(at / MINUTE);
   // A missing count cannot erase a good reading from earlier in the bucket.
@@ -180,6 +210,8 @@ export function recordAndForecast(sql: HistorySql, source: Source, feed: Feed | 
     WHERE excluded.latest > parking_history.latest`,
     source, current, bucket(start.wall) % DAY, start.wall - Math.floor(at / MINUTE), at, JSON.stringify(readings));
 
+  if (review.issue) return withhold(feed, review.issue);
+
   const targets = FORECAST_MINUTES.map(minutes => ({ ...anchor(now + minutes * MINUTE), minutes }));
   const slots = [start, ...targets].flatMap(({ wall }) =>
     [-STEP, 0, STEP].map(shift => (bucket(wall) + DAY + shift) % DAY));
@@ -187,11 +219,11 @@ export function recordAndForecast(sql: HistorySql, source: Source, feed: Feed | 
   const since = bucket(recentStart / MINUTE);
   const recent = samplesByGarage(sql.exec(
     "SELECT readings, offset FROM parking_history WHERE source = ? AND bucket >= ? ORDER BY bucket",
-    source, since), recentStart, at);
+    source, since), recentStart, at, review);
   // The time-of-day index bounds historical work to at most 12 slots per date.
   const past = samplesByGarage(sql.exec(
     `SELECT readings, offset FROM parking_history WHERE source = ? AND slot IN (${slots.map(() => "?").join(",")})
-     AND bucket < ?`, source, ...slots, since), oldest, at);
+     AND bucket < ?`, source, ...slots, since), oldest, at, review);
 
   const garages = feed.garages.map(garage => {
     if (!readings[garage.id]) return garage;
@@ -201,5 +233,5 @@ export function recordAndForecast(sql: HistorySql, source: Source, feed: Feed | 
     const forecasts = targets.map(target => estimate(garage, start, bases, samples, target, target.minutes));
     return { ...garage, outlook: { asOf: now, weekend: weekend(start.wall), history, forecasts } };
   });
-  return { ...feed, garages, accuracy: measureAccuracy(sql, source, now, current, garages) };
+  return { ...feed, garages, accuracy: measureAccuracy(sql, source, now, current, garages, review) };
 }

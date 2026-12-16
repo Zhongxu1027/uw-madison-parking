@@ -1,4 +1,4 @@
-import { FORECAST_MINUTES, isStale, MIN_SAMPLE_DAYS } from "../src/parking.ts";
+import { FORECAST_MINUTES, isStale, MIN_SAMPLE_DAYS, QUALITY_VERSION } from "../src/parking.ts";
 import type { Snapshot } from "../src/parking-client.ts";
 
 export function checkFreshness(snapshot: Snapshot, now: number, checkHistory = false) {
@@ -7,9 +7,16 @@ export function checkFreshness(snapshot: Snapshot, now: number, checkHistory = f
     const feed = snapshot[source];
     if (!feed || !Array.isArray(feed.garages) || !feed.garages.length) {
       problems.push(`${source} has no garage data`);
+    } else if (snapshot.failed?.includes(source)) {
+      problems.push(source + " collection failed (previous check " + feed.checkedAt + ")");
+    } else if (feed.issue) {
+      problems.push(source + " counts withheld: " + feed.issue.reason +
+        (feed.issue.since ? " since " + feed.issue.since : "") + " (checked " + feed.checkedAt + ", published " + (feed.publishedAt ?? "unknown") + ")");
     } else if (isStale(source, feed, false, now)) {
       problems.push(`${source} has an old or invalid timestamp (checked ${feed.checkedAt}, published ${feed.publishedAt ?? "unknown"})`);
-    } else if (checkHistory && !snapshot.failed?.includes(source)) {
+    } else if (!feed.garages.some(g => Number.isSafeInteger(g.available) && g.available! >= 0)) {
+      problems.push(source + " has no numeric vacancy readings");
+    } else if (checkHistory) {
       const observedAt = source === "city" ? feed.publishedAt : feed.checkedAt;
       if (!observedAt) continue;
       for (const garage of feed.garages) {
@@ -36,6 +43,7 @@ if (import.meta.main) {
   if (!response.ok) throw new Error(`Parking endpoint returned HTTP ${response.status}`);
   const data: Snapshot = await response.json();
   const problems = checkFreshness(data, Date.now(), Boolean(process.env.PARKING_API_URL));
+  if (data.qualityVersion !== QUALITY_VERSION) problems.push("Missing current parking quality checks");
   if (problems.length) throw new Error(problems.join("\n"));
   for (const source of ["campus", "city"] as const) {
     for (const row of data[source]?.accuracy ?? []) {

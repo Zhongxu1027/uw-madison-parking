@@ -11,11 +11,11 @@ import { ParkingCard, ParkingDetails, WalkCredit } from "./ParkingResults";
 import { CAMPUS_MAP_URL, CITY_AVAILABILITY_URL } from "./parking";
 import { usePersonal } from "./personal";
 import {
-  activeFilterCount, arrivalTime, clock, DEFAULT_FILTERS, DEFAULT_STAY, filterParking, isLater,
+  activeFilterCount, arrivalTime, clock, countOptions, DEFAULT_FILTERS, DEFAULT_STAY, filterParking, isLater,
   planParking, readVisit, shortDate, updatePlanUrl, type Filters, type PlannedRow, type Sort, type Visit,
 } from "./planner";
 import PlannerControls, { SortPicker } from "./PlannerControls";
-import { useParking } from "./site-data";
+import { sources, useParking } from "./site-data";
 import { ui } from "./ui";
 import { walkingDistances } from "./walk-distances";
 
@@ -35,6 +35,7 @@ export default function ParkingPage() {
   const [selectedId, setSelectedId] = useState(() => initial.get("lot"));
   const [dialog, setDialog] = useState<"car" | "share" | null>(null);
   const [parkId, setParkId] = useState<string | null>(null);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const [message, setMessage] = useState("");
   const toastTimer = useRef<number | undefined>(undefined);
   const hasSelected = useRef(false);
@@ -63,8 +64,7 @@ export default function ParkingPage() {
   const scope = useMemo(() => savedOnly ? rows.filter(row => favorites.includes(row.garage.id)) : rows,
     [rows, favorites, savedOnly]);
   const later = isLater(visit.arrival);
-  const hasCounts = !later || scope.some(row => row.count !== null);
-  const applied = useMemo<Filters>(() => !hasCounts && filters.spaces ? { ...filters, spaces: 0 } : filters, [filters, hasCounts]);
+  const { hasCounts, hasCurrent, applied } = useMemo(() => countOptions(scope, filters), [scope, filters]);
   const order = sort === "spaces" && !hasCounts ? "price" : sort;
   const visible = useMemo(() => filterParking(scope, applied, order), [scope, applied, order]);
   const selected = rows.find(row => row.garage.id === selectedId) ?? null;
@@ -72,8 +72,13 @@ export default function ParkingPage() {
   const hasFilters = activeFilterCount(applied) > 0;
   const health = feedHealth({ ...parking, language });
   const delayed = health.delayed;
-  const affected = !delayed || (selected ? selected.source === delayed : scope.some(row =>
-    row.source === delayed && (applied.source === "all" || applied.source === delayed) && (!applied.charging || row.charging)));
+  const affected = sources.filter(source => !health.fresh.some(item => item.source === source) &&
+    (selected ? selected.source === source : scope.some(row => row.source === source &&
+      (applied.source === "all" || applied.source === source) && (!applied.charging || row.charging))));
+  const issues = affected.flatMap(source => {
+    const { feed, failed } = parking.states[source];
+    return !failed && feed?.issue ? [u.issueShort[source][feed.issue.reason]] : [];
+  });
 
   useEffect(() => {
     if ("at" in visit.arrival && visit.arrival.at <= now) {
@@ -217,7 +222,7 @@ export default function ParkingPage() {
     };
   }
 
-  const status = <DataStatus {...parking} language={language}
+  const status = <DataStatus {...parking} language={language} open={sourcesOpen} setOpen={setSourcesOpen}
     onRefresh={() => void parking.refresh().then(ok => notify(ok ? u.refreshSuccess : u.refreshedOld))} />;
 
   return <div className={"parking-app" + (selected ? " showing-detail" : "")}>
@@ -235,7 +240,7 @@ export default function ParkingPage() {
         </div>
         <BuildingSearch destination={destination} language={language} garages={garages} recent={person.recent}
           onForget={() => person.remember()} onChange={chooseDestination} onSelect={openDetails} />
-        <PlannerControls language={language} visit={visit} now={now} filters={applied} hasPlace={!!destination} hasCounts={hasCounts}
+        <PlannerControls language={language} visit={visit} now={now} filters={applied} hasPlace={!!destination}
           rows={scope} setVisit={next => { setVisit(next); resetScroll(); }}
           setFilters={next => { setFilters(next); setSelectedId(null); resetScroll(); }} />
         {(destination || later) && <div className="trip-summary">
@@ -248,7 +253,12 @@ export default function ParkingPage() {
       </section>
       <section ref={list} className="result-panel" aria-label={u.lots}>
         {person.blocked && <p role="status" className="notice"><CircleAlert size={16} />{u.deviceOnly}</p>}
-        {!pending && !health.current && affected && <p role="status" className={"notice" + (delayed ? " source-delay" : "")}>
+        {!pending && !parking.offline && issues.length > 0 ? <p role="status" className="notice issue-notice">
+          <CircleAlert size={16} />
+          <span>{[...issues, u.automatic].join(language === "en" ? " " : "")}{" "}
+            <button type="button" onClick={() => setSourcesOpen(true)}>{u.details}</button>
+          </span>
+        </p> : !pending && affected.length > 0 && <p role="status" className={"notice" + (delayed ? " source-delay" : "")}>
           <CircleAlert size={16} />
           {delayed ? <>
             <span>{u.sourceDelay[delayed]}</span>
@@ -268,8 +278,8 @@ export default function ParkingPage() {
             {savedOnly && <button type="button" onClick={() => setSavedOnly(false)}>{u.saved}<X size={13} /></button>}
             {hasFilters && <button type="button" onClick={() => setFilters(DEFAULT_FILTERS)}>{u.resetFilters}<X size={13} /></button>}
           </div>}
-          {later && <p className="plan-notice"><Info size={15} /><span>{!hasCounts ? u.noPredictions : u.nextNote}
-            {!hasCounts && <button type="button" onClick={() => setVisit({ ...visit, arrival: { after: 0 } })}>{u.showCurrent}</button>}
+          {later && <p className="plan-notice"><Info size={15} /><span>{hasCounts ? u.nextNote : hasCurrent ? u.noPredictions : u.noCountPlan}
+            {!hasCounts && hasCurrent && <button type="button" onClick={() => setVisit({ ...visit, arrival: { after: 0 } })}>{u.showCurrent}</button>}
           </span></p>}
           {parking.showSkeleton ? <div aria-label={t.checking} className="loading-cards" role="status">
             {[1, 2, 3].map(i => <div key={i} className="skeleton"><i /><i /><i /></div>)}

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ArrowUpRight, Bookmark, CarFront, Globe2, RefreshCw, WifiOff } from "lucide-react";
 import {
   CAMPUS_HOURS_URL, CAMPUS_MAP_URL, CITY_AVAILABILITY_URL, CITY_GARAGE_URL, isStale,
@@ -23,19 +22,21 @@ export function feedHealth({ states, now, offline, pending, language }: Omit<Sta
   const u = ui[language], t = copy[language];
   const fresh = sources.flatMap(source => {
     const { feed, failed } = states[source];
-    if (offline || !feed?.garages.length || isStale(source, feed, failed, now)) return [];
-    return [{ source, time: Date.parse(source === "campus" ? feed.checkedAt : feed.publishedAt ?? feed.checkedAt) }];
+    if (offline || !feed?.garages.some(g => g.available !== null) || isStale(source, feed, failed, now)) return [];
+    return [{ source, time: Date.parse(feed.checkedAt) }];
   });
   const current = fresh.length === sources.length;
   const delayed = fresh.length === 1 ? sources.find(source => source !== fresh[0].source) : undefined;
+  const paused = delayed && !states[delayed].failed && states[delayed].feed?.issue;
   const text = offline ? u.offline : pending ? u.counting : current ? t.asOf(clock(Math.min(...fresh.map(r => r.time)), language)) :
+    paused ? (delayed === "city" ? u.cityPaused : u.uwPaused) :
     delayed === "city" ? u.cityDelayed : delayed === "campus" ? u.campusDelayed : u.staleData;
-  return { current, delayed, text };
+  return { current, delayed, text, fresh };
 }
 
-export function DataStatus(props: StatusProps) {
+export function DataStatus(props: StatusProps & { open: boolean; setOpen: (open: boolean) => void }) {
   const { states, language, now, offline, busy, pending, onRefresh } = props;
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = props;
   const u = ui[language], t = copy[language], health = feedHealth(props);
   const refresh = <button type="button" className="icon-button refresh" aria-label={busy ? t.refreshing : t.refresh}
     title={offline ? u.offline : t.refresh} disabled={busy || offline} onClick={onRefresh}><RefreshCw size={16} className={busy ? "spinning" : ""} /></button>;
@@ -53,9 +54,10 @@ export function DataStatus(props: StatusProps) {
       {sources.map(source => {
         const { feed, failed } = states[source];
         const time = source === "campus" ? feed?.checkedAt : feed?.publishedAt;
-        const stale = feed && isStale(source, feed, failed, now);
-        const status = offline ? u.offline : failed ? (feed ? t.updateFailed : t.unavailable) : stale ?
-          t.stale : feed ? t.updated : t.loading;
+        const stale = feed && (isStale(source, feed, failed, now) || !feed.garages.some(g => g.available !== null));
+        const issue = !offline && !failed ? feed?.issue : undefined;
+        const status = offline ? u.offline : failed ? (feed ? t.updateFailed : t.unavailable) :
+          issue ? u.issueLabel[issue.reason] : stale ? t.stale : feed ? t.updated : t.loading;
         return <div className="source-row" key={source}>
           <div>
             <a href={source === "campus" ? CAMPUS_MAP_URL : CITY_AVAILABILITY_URL} target="_blank" rel="noreferrer">
@@ -64,10 +66,13 @@ export function DataStatus(props: StatusProps) {
             {source === "city" && feed && <p>{t.checked} · {formatMadisonTime(feed.checkedAt, language)}</p>}
             <p>{time ? (source === "campus" ? t.checked : t.published) + " · " + formatMadisonTime(time, language) :
               feed ? t.noTime : t.waiting}</p>
+            {issue?.reason === "frozen" && issue.since && <p>{u.unchanged} · {formatMadisonTime(issue.since, language)}</p>}
           </div>
           <strong className={failed || offline || stale ? "warning" : "open"}>{status}</strong>
+          {issue && <p className="issue-reason">{u.issueHelp[issue.reason]}</p>}
         </div>;
       })}
+      <p className="help-text">{u.checkOnly}</p>
       <p className="help-text">{t.unofficial}</p>
       <p className="help-text">{liveUrl ? t.minuteFooter : t.footer}</p>
       <p className="help-text">{u.aboutWalk}</p>

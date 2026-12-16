@@ -5,7 +5,7 @@ import { CITY_GARAGE } from "../src/parking.ts";
 
 test("the monitor distinguishes a stale publication from a recent fetch and clears on recovery", () => {
   const now = Date.parse("2026-12-01T12:00:00Z");
-  const fresh = { checkedAt: new Date(now).toISOString(), publishedAt: null, garages: [CITY_GARAGE] };
+  const fresh = { checkedAt: new Date(now).toISOString(), publishedAt: new Date(now).toISOString(), garages: [{ ...CITY_GARAGE, available: 0 }] };
   const expired = new Date(now - 15 * 60_000).toISOString();
   const problems = checkFreshness({
     campus: { ...fresh, checkedAt: expired }, city: { ...fresh, publishedAt: expired },
@@ -25,7 +25,7 @@ test("live history monitoring accepts the collection period but detects stalled 
   const history = [{ at: now, available: 35 }];
   const garage = { ...CITY_GARAGE, available: 35, outlook: { asOf: now, weekend: false, history, forecasts } };
   const live = {
-    campus: { checkedAt, publishedAt: null, garages: [{ ...CITY_GARAGE, available: null }] },
+    campus: { checkedAt, publishedAt: null, garages: [{ ...CITY_GARAGE, available: null }, { ...garage, id: "campus-6", outlook: structuredClone(garage.outlook) }] },
     city: { checkedAt, publishedAt: checkedAt, garages: [garage] },
   };
   assert.deepEqual(checkFreshness(live, now, true), []);
@@ -36,4 +36,15 @@ test("live history monitoring accepts the collection period but detects stalled 
   history[0].at -= 300_000;
   assert.match(checkFreshness(live, now, true)[0], /latest observation/);
   assert.deepEqual(checkFreshness(live, now), []);
+});
+
+test("the monitor reports a content hold, missing counts, a missing publication and failed transport immediately", () => {
+  const now = Date.parse("2026-12-15T20:00:00Z"), checkedAt = new Date(now).toISOString();
+  const source = { checkedAt, publishedAt: checkedAt, garages: [{ ...CITY_GARAGE, available: 23 }] };
+  assert.match(checkFreshness({
+    campus: { ...source, issue: { reason: "frozen", since: checkedAt } }, city: source,
+  }, now)[0], /frozen since/);
+  assert.match(checkFreshness({ campus: source, city: { ...source, publishedAt: null } }, now)[0], /invalid timestamp/);
+  assert.match(checkFreshness({ campus: source, city: source, failed: ["campus"] }, now)[0], /campus collection failed/);
+  assert.match(checkFreshness({ campus: { ...source, garages: [CITY_GARAGE] }, city: source }, now)[0], /no numeric/);
 });

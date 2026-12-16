@@ -26,6 +26,26 @@ const en = {
   noData: "Live counts are unavailable. You can still check rates and get directions.",
   sourceDelay: { city: "City garage count delayed", campus: "Campus counts delayed" },
   checkSource: "Check source",
+  uwPaused: "UW counts paused", cityPaused: "City count paused",
+  issueLabel: { frozen: "Paused", confirming: "Checking", jump: "Checking", unverified: "Unverified", delayed: "Delayed", missing: "No data" },
+  issueHelp: {
+    frozen: "Counts at several UW garages haven’t changed in at least 90 minutes.",
+    confirming: "UW counts have changed. We’re waiting for a second reading to confirm.",
+    jump: "The city count changed sharply. We’re waiting for the next publication.",
+    unverified: "We couldn’t verify this reading or its timestamp.",
+    delayed: "The latest reading is too old to show.",
+    missing: "The operator hasn’t provided a space count.",
+  },
+  issueShort: {
+    campus: { frozen: "UW counts may be stale.", confirming: "Checking new UW counts.", jump: "Checking UW counts.",
+      unverified: "UW counts are unverified.", delayed: "UW counts are delayed.", missing: "UW counts are missing." },
+    city: { frozen: "The city count has stopped changing.", confirming: "Checking the new city count.", jump: "The city count changed sharply.",
+      unverified: "The city count is unverified.", delayed: "City data is delayed.", missing: "The city count is missing." },
+  },
+  automatic: "Counts resume automatically.", unchanged: "Unchanged since",
+  checkOnly: "UW provides no publication time. “Checked” is when we fetched the data.",
+  noCountFilter: "Space filters are paused. You can still compare prices and walking times.",
+  noCountPlan: "Prices and access reflect your arrival time. Space forecasts are unavailable.",
   refreshSuccess: "Parking refreshed", refreshedOld: "No newer counts available",
   locations: (n: number) => n === 1 ? "1 location" : n + " locations",
   lots: "Parking locations", sortBy: "Sort by",
@@ -96,6 +116,26 @@ const zh: typeof en = {
   noData: "暂无实时空位，仍可查看费率并使用导航。",
   sourceDelay: { city: "市营车库空位更新延迟", campus: "校内停车场空位更新延迟" },
   checkSource: "查看官方数据",
+  uwPaused: "校内空位暂停", cityPaused: "市营空位暂停",
+  issueLabel: { frozen: "已暂停", confirming: "核实中", jump: "核实中", unverified: "待核实", delayed: "已延迟", missing: "暂无数据" },
+  issueHelp: {
+    frozen: "校内多处车库的空位数连续 90 分钟以上没有变化，已暂停显示。",
+    confirming: "校内空位数已有变化，正在等待下一次读数确认。",
+    jump: "市营车库空位数出现大幅跳变，正在等待市府再次发布数据。",
+    unverified: "暂时无法核实空位数或发布时间。",
+    delayed: "最近的空位数据已过期，暂不显示。",
+    missing: "运营方未提供空位数。",
+  },
+  issueShort: {
+    campus: { frozen: "校内空位数长时间未变。", confirming: "正在核实新的校内空位数。", jump: "正在核实校内空位数。",
+      unverified: "校内空位数待核实。", delayed: "校内数据延迟。", missing: "校内未提供空位数。" },
+    city: { frozen: "市营空位数长时间未变。", confirming: "正在核实新的市营空位数。", jump: "市营空位数出现大幅跳变。",
+      unverified: "市营空位数待核实。", delayed: "市营数据延迟。", missing: "市营未提供空位数。" },
+  },
+  automatic: "核实后将自动显示。", unchanged: "停滞开始",
+  checkOnly: "校方未提供发布时间。「本站获取」仅代表查询时间。",
+  noCountFilter: "暂时无法按空位筛选，仍可比较费用和步行时间。",
+  noCountPlan: "费用和入场限制按到达时间计算，暂时无法预测空位。",
   refreshSuccess: "车位信息已刷新", refreshedOld: "暂无更新的车位数据",
   locations: n => n + " 处停车场", lots: "停车场", sortBy: "排序",
   sorts: { spaces: "空位最多", price: "总价最低", closest: "步行最近", lot: "停车场编号" },
@@ -146,6 +186,8 @@ export function statusText(row: PlannedRow, language: Language, later: boolean) 
   const u = ui[language];
   if (row.advisory === "picnicClosed" || row.estimate.closed) return u.closed;
   if (row.noOvernight) return u.noOvernight;
+  if (row.status !== "restricted" && row.issue) return row.issue.reason === "frozen" ?
+    copy[language].unknown : u.issueLabel[row.issue.reason];
   if (row.status === "unknown" && later) return u.noEstimate;
   if (row.status === "old") return u.outOfDate;
   return copy[language][row.status];

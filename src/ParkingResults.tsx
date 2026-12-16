@@ -199,7 +199,7 @@ function VisitorDetails({ row, language, destination, onPark, parked, visit, sta
   </div></div>;
   if (row.advisory === "picnicClosed") return advisory;
   return <>
-    {row.current === null && <p className="help-text">{t.noLive}
+    {row.current === null && !row.issue && <p className="help-text">{t.noLive}
       {!stale && garage.available === null && garage.lot === "75" && " " + t.feedOmission}
     </p>}
     {hasLateEntryRestriction(garage) && <p className="late-rule"><Clock3 size={15} />{t.restriction}</p>}

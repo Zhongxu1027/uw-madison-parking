@@ -137,6 +137,15 @@ export function planParking(rows: ParkingRow[], destination: Coordinates | null,
 }
 export type PlannedRow = ReturnType<typeof planParking>[number];
 
+// Suspended sources must still be findable when an availability filter was active.
+export function countOptions(rows: PlannedRow[], filters: Filters) {
+  const candidates = rows.filter(row => (filters.source === "all" || row.source === filters.source) &&
+    (!filters.charging || row.charging));
+  const hasCounts = candidates.some(row => row.count !== null);
+  const hasCurrent = candidates.some(row => row.current !== null && row.status !== "restricted");
+  return { hasCounts, hasCurrent, applied: !hasCounts && filters.spaces ? { ...filters, spaces: 0 as const } : filters };
+}
+
 export function filterParking(rows: PlannedRow[], filters: Filters, sort: Sort) {
   const selected = rows.filter(({ count, recommended, source, minutes, estimate, status, charging }) => {
     if (filters.charging && !charging) return false;

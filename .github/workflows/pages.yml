@@ -27,8 +27,9 @@ jobs:
       - run: npm ci
       - name: Refresh the UW building directory
         run: npm run update:buildings || echo "::warning::Using the bundled UW building directory"
-      - name: Collect official parking counts
+      - name: Build a quality-checked parking backup
         env:
+          PARKING_API_URL: ${{ vars.PARKING_API_URL }}
           PREVIOUS_PARKING_URL: https://zhongxu1027.github.io/uw-madison-parking/parking.json
         run: npm run update:parking
       - run: npm test

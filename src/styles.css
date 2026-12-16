@@ -367,6 +367,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* Dialogs */
 .modal {
+  white-space: normal;
   color: var(--ink); border: 0; padding: 0; width: min(460px, 100vw - 30px); max-width: none;
   background: white; box-shadow: 0 20px 70px #16223230; border-radius: 20px;
   max-height: calc(100dvh - 40px); overscroll-behavior: contain;
@@ -398,7 +399,11 @@ body:has(dialog[open]) { overflow: hidden; }
 .modal .ev-filter input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--accent); margin: 0 1px 0 auto; padding: 0; }
 .ev-filter + p { margin-top: 1px; }
 .status-heading { font-size: 14px; color: var(--muted); padding-bottom: 7px; }
-.source-row { padding-block: 16px; border-top: 1px solid var(--line); }
+.source-row { padding-block: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 6px; }
+.source-row .issue-reason { flex-basis: 100%; color: #7c4c09; line-height: 1.5; font-size: 13px; }
+.issue-notice { margin-bottom: 0; padding: 10px 12px; }
+.issue-notice button { color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+.issue-notice span:lang(zh-CN) { line-break: strict; }
 .source-row > strong { font-size: 12px; font-weight: 620; }
 .source-row > div > a { font-weight: 650; font-size: 15px; }
 .source-row p { margin-top: 5px; color: var(--muted); font-size: 12px; }

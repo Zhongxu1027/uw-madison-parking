@@ -47,7 +47,7 @@ export function useParking() {
     setBusy(false);
     return sources.some(source => {
       const feed = result?.[source];
-      return !!feed?.garages.length && !isStale(source, feed, !!result?.failed?.includes(source), checked);
+      return !!feed?.garages.some(g => g.available !== null) && !isStale(source, feed, !!result?.failed?.includes(source), checked);
     });
   }, []);
 
@@ -102,7 +102,7 @@ export function useParking() {
     return garages.map(garage => ({
       garage: garage.lot === "80" && garage.address === "West Dayton Street" ?
         { ...garage, address: "1308 W. Dayton Street" } : garage,
-      source, stale,
+      source, stale, issue: offline || failed ? undefined : feed?.issue,
     }));
   }), [states, now, offline]);
 

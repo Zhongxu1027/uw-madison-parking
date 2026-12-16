@@ -37,7 +37,15 @@ export type Garage = {
   outlook?: Outlook;
 };
 
+export const QUALITY_VERSION = 1;
+
+export type FeedIssue = {
+  reason: "frozen" | "confirming" | "jump" | "missing" | "unverified" | "delayed";
+  since?: string;
+};
+
 export type Feed = {
+  issue?: FeedIssue;
   checkedAt: string;
   publishedAt: string | null;
   garages: Garage[];
@@ -88,6 +96,7 @@ export function distanceMeters(a: Coordinates, b: Coordinates) {
 
 export type ParkingRow = {
   garage: Garage;
+  issue?: FeedIssue;
   source: Source;
   stale: boolean;
 };
@@ -143,8 +152,26 @@ export function recommendedOrder<T extends Ranked>(ranked: T[]) {
 export function isStale(source: Source, feed: Feed, failed: boolean, now: number) {
   const checked = Date.parse(feed.checkedAt);
   const timestamps = [checked];
-  if (source === "city" && feed.publishedAt) timestamps.push(Date.parse(feed.publishedAt));
-  return failed || timestamps.some(at => !Number.isFinite(at) || now - at >= 15 * 60_000 || at - now > 2 * 60_000);
+  if (source === "city") timestamps.push(Date.parse(feed.publishedAt ?? ""));
+  return failed || !!feed.issue || timestamps.some(at => !Number.isFinite(at) || now - at >= 15 * 60_000 || at - now > 2 * 60_000);
+}
+
+// Never publish a held value through a legacy client, forecast, or static fallback.
+export function withhold(feed: Feed, issue: FeedIssue): Feed {
+  return {
+    checkedAt: feed.checkedAt, publishedAt: feed.publishedAt, issue,
+    garages: feed.garages.map(({ outlook, ...garage }) => ({ ...garage, available: null })),
+  };
+}
+
+export function safeFeed(source: Source, feed: Feed, now: number): Feed {
+  if (feed.issue) return withhold(feed, feed.issue);
+  if (source === "city" && !Number.isFinite(Date.parse(feed.publishedAt ?? ""))) {
+    return withhold(feed, { reason: "unverified" });
+  }
+  if (isStale(source, feed, false, now)) return withhold(feed, { reason: "delayed" });
+  if (!feed.garages.some(g => g.available !== null)) return withhold(feed, { reason: "missing" });
+  return feed;
 }
 
 export function navigationUrl(garage: Garage) {

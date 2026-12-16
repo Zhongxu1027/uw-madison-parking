@@ -3,7 +3,7 @@ import { ArrowDownUp, ChevronDown, Clock3, SlidersHorizontal, Timer, Zap, type L
 import { copy, type Language } from "./language";
 import { ui } from "./ui";
 import {
-  ARRIVALS, DEFAULT_FILTERS, DURATIONS, MINUTE, activeFilterCount, clock, durationLabel, filterParking,
+  ARRIVALS, DEFAULT_FILTERS, DURATIONS, MINUTE, activeFilterCount, clock, countOptions, durationLabel, filterParking,
   madisonInput, parseMadisonInput, shortDate, type Filters, type PlannedRow, type Sort, type Visit,
 } from "./planner";
 import Modal, { type ModalProps } from "./Modal";
@@ -59,8 +59,8 @@ function ScheduleDialog({ language, now, initial, onSet, onClose }: ModalProps &
   </Modal>;
 }
 
-function FilterDialog({ language, filters, hasPlace, hasCounts, rows, onApply, onClose }: ModalProps & {
-  filters: Filters; hasPlace: boolean; hasCounts: boolean; rows: PlannedRow[]; onApply: (filters: Filters) => void;
+function FilterDialog({ language, filters, hasPlace, rows, onApply, onClose }: ModalProps & {
+  filters: Filters; hasPlace: boolean; rows: PlannedRow[]; onApply: (filters: Filters) => void;
 }) {
   const u = ui[language];
   const [draft, setDraft] = useState(filters);
@@ -73,10 +73,11 @@ function FilterDialog({ language, filters, hasPlace, hasCounts, rows, onApply, o
       {disabled && <p className="help-text">{u.chooseFirst}</p>}
     </fieldset>;
   }
-  const n = filterParking(rows, draft, "spaces").length;
+  const { hasCounts, hasCurrent, applied } = countOptions(rows, draft);
+  const n = filterParking(rows, applied, "spaces").length;
   return <Modal title={u.filters} language={language} onClose={onClose}>
     {hasCounts ? group("spaces", u.availability, [[0, u.any], [1, u.openOnly], [20, u.plenty]]) :
-      <p className="plan-notice">{u.noPredictions}</p>}
+      <p className="plan-notice">{hasCurrent ? u.noPredictions : u.noCountFilter}</p>}
     {group("maxCost", u.costs, [[null, u.any], [0, u.free], [200, u.upTo(2)], [500, u.upTo(5)], [1000, u.upTo(10)]])}
     {group("maxWalk", u.maxWalk, [[null, u.any], [5, u.walkMinutes(5)], [10, u.walkMinutes(10)], [15, u.walkMinutes(15)], [20, u.walkMinutes(20)]], !hasPlace)}
     {group("source", u.operator, [["all", u.all], ["campus", u.campusOnly], ["city", u.cityOnly]])}
@@ -87,7 +88,7 @@ function FilterDialog({ language, filters, hasPlace, hasCounts, rows, onApply, o
     <p className="help-text">{u.chargingHint}</p>
     <div className="modal-actions">
       <button className="button outline" type="button" onClick={() => setDraft(DEFAULT_FILTERS)}>{u.reset}</button>
-      <button className="button primary" type="button" onClick={() => onApply(draft)}>{u.apply(n)}</button>
+      <button className="button primary" type="button" onClick={() => onApply(applied)}>{u.apply(n)}</button>
     </div>
   </Modal>;
 }
@@ -100,11 +101,10 @@ type Props = {
   filters: Filters;
   setFilters: (filters: Filters) => void;
   hasPlace: boolean;
-  hasCounts: boolean;
   rows: PlannedRow[];
 };
 
-export default function PlannerControls({ language, visit, setVisit, now, filters, setFilters, hasPlace, hasCounts, rows }: Props) {
+export default function PlannerControls({ language, visit, setVisit, now, filters, setFilters, hasPlace, rows }: Props) {
   const [dialog, setDialog] = useState<"date" | "filters" | null>(null);
   const t = copy[language], u = ui[language];
   const { arrival, stay } = visit;
@@ -133,7 +133,7 @@ export default function PlannerControls({ language, visit, setVisit, now, filter
     {dialog === "date" && <ScheduleDialog now={now} language={language} onClose={() => setDialog(null)}
       initial={scheduled ? arrival.at : Math.ceil((now / MINUTE + 90) / 15) * 15 * MINUTE}
       onSet={at => { setVisit({ ...visit, arrival: { at } }); setDialog(null); }} />}
-    {dialog === "filters" && <FilterDialog filters={filters} language={language} rows={rows} hasPlace={hasPlace} hasCounts={hasCounts}
+    {dialog === "filters" && <FilterDialog filters={filters} language={language} rows={rows} hasPlace={hasPlace}
       onClose={() => setDialog(null)} onApply={next => { setFilters(next); setDialog(null); }} />}
   </div>;
 }

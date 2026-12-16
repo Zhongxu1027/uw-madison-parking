@@ -1,6 +1,6 @@
-import { FORECAST_MINUTES, MIN_SAMPLE_DAYS, type Feed, type Garage, type Outlook, type ParkingResponse, type Source } from "./parking.ts";
+import { FORECAST_MINUTES, MIN_SAMPLE_DAYS, QUALITY_VERSION, withhold, type Feed, type Garage, type Outlook, type ParkingResponse, type Source } from "./parking.ts";
 
-export type Snapshot = ParkingResponse & { failed?: Source[] };
+export type Snapshot = ParkingResponse & { failed?: Source[]; qualityVersion?: number };
 
 function count(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -42,19 +42,34 @@ function normalizeFeed(feed: Feed | null, source: Source): Feed | null {
     });
   }
   if (feed.garages.length && !garages.size) return null;
-  return { ...feed, publishedAt: typeof feed.publishedAt === "string" ? feed.publishedAt : null, garages: [...garages.values()] };
+  const normalized = { ...feed, publishedAt: typeof feed.publishedAt === "string" ? feed.publishedAt : null, garages: [...garages.values()] };
+  if (feed.issue) {
+    const reason = ["frozen", "confirming", "jump", "delayed", "missing"].includes(feed.issue.reason)
+      ? feed.issue.reason : "unverified";
+    const since = feed.issue.since;
+    return withhold(normalized, { reason, ...(since && Number.isFinite(Date.parse(since)) ? { since } : {}) });
+  }
+  return normalized;
 }
 
-async function readSnapshot(url: string, signal: AbortSignal) {
+export async function readSnapshot(url: string, signal: AbortSignal) {
   const response = await fetch(url, { cache: "no-store", signal });
   if (!response.ok) throw new Error(`Parking data returned ${response.status}`);
   const data: Snapshot = await response.json();
   if (!data || typeof data !== "object" || !("campus" in data || "city" in data)) throw new Error("Invalid parking data");
-  const campus = normalizeFeed(data.campus, "campus");
-  const city = normalizeFeed(data.city, "city");
+  function checked(source: Source) {
+    const feed = normalizeFeed(data[source], source);
+    if (feed?.garages.length && data.qualityVersion !== QUALITY_VERSION) {
+      return withhold(feed, { reason: "unverified" });
+    }
+    return feed;
+  }
+  const campus = checked("campus");
+  const city = checked("city");
   if (!campus && !city) throw new Error("Both sources are unavailable");
   const failed = Array.isArray(data.failed) ? data.failed.filter(value => value === "campus" || value === "city") : [];
-  return { campus, city, ...(failed.length ? { failed } : {}) };
+  return { campus, city, ...(data.qualityVersion === QUALITY_VERSION ? { qualityVersion: QUALITY_VERSION } : {}),
+    ...(failed.length ? { failed } : {}) };
 }
 
 export async function readParking(liveUrl: string | undefined, signal: AbortSignal): Promise<Snapshot> {

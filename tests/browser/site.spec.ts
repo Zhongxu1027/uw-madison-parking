@@ -19,6 +19,7 @@ const campus: Garage[] = garages.map((garage, i) => {
   return { ...garage, coordinates: [garage.coordinates[0], garage.coordinates[1]], available, outlook };
 });
 const snapshot = {
+  qualityVersion: 1,
   campus: { checkedAt, publishedAt: null, garages: campus },
   city: { checkedAt, publishedAt: checkedAt, garages: [{ ...CITY_GARAGE, available: 754 }] },
 };
@@ -297,6 +298,7 @@ test("new readings do not erase saved locations or display stale data after a fa
   await row.locator(".bookmark").click();
   await page.unrouteAll();
   await page.route("**/parking.json?*", route => route.fulfill({ json: {
+    qualityVersion: 1,
     campus: { ...snapshot.campus, garages: [null, { ...campus[1], outlook: { forecasts: null } }] },
     city: { ...snapshot.city, publishedAt: new Date(at - 20 * time).toISOString() },
   } }));
@@ -445,4 +447,119 @@ test.describe("offline support", () => {
     expect(page.url()).not.toMatch(/Level/);
     await expectFit(page);
   });
+});
+
+test("a campus hold hides all its numbers and forecasts without blocking the city, rates or directions", async ({ page }) => {
+  await load(page, "?b=0050");
+  const row = card(page, "campus-6");
+  await page.locator(".filter-trigger").click();
+  await page.getByText("20+ spaces", { exact: true }).click();
+  await page.locator("dialog .primary").click();
+  await page.unrouteAll();
+  let held = true;
+  // Even a malformed server payload containing the original numbers must not leak them.
+  const issue = { reason: "frozen", since: new Date(at - 180 * time).toISOString() };
+  await page.route("**/parking.json?*", route => route.fulfill({ json: held ?
+    { ...snapshot, campus: { ...snapshot.campus, issue } } : snapshot }));
+  await page.locator(".refresh").click();
+  await expect(page.locator(".freshness")).toContainText("UW counts paused");
+  await expect(page.locator(".issue-notice")).toContainText("automatically");
+  await expect(card(page, "city-5").locator(".count-block")).toContainText("754");
+  await page.locator(".filter-trigger").click();
+  await page.getByRole("button", { name: "Campus", exact: true }).click();
+  await expect(page.locator("dialog .primary")).toHaveText("Show 15 locations");
+  await expect(page.locator("dialog")).toContainText("Space filters are paused");
+  await page.locator("dialog .primary").click();
+  await expect(page.locator(".parking-card")).toHaveCount(15);
+  await expect(row.locator(".count-block")).toHaveText("No live count");
+  await expect(row.locator(".drive-link")).toBeVisible();
+  await expect(row.locator(".walk-block")).toBeVisible();
+  await expect(row.locator(".cost-block")).toContainText("$");
+  await expect(page.locator('.result-heading option[value="spaces"]')).toHaveCount(0);
+  await page.getByLabel("Arrival", { exact: true }).selectOption("15");
+  await expect(page.locator(".plan-notice")).toContainText("Space forecasts are unavailable");
+  await expect(page.locator(".plan-notice button")).toHaveCount(0);
+  await row.locator(".card-trigger").click();
+  await expect(page.locator(".parking-details .count-block")).toHaveText("No live count");
+  await expect(page.locator(".parking-details .garage-outlook")).toHaveCount(0);
+  await page.locator(".issue-notice button").click();
+  await expect(page.locator("dialog")).toContainText("Unchanged since");
+  await expect(page.locator("dialog")).toContainText("90 minutes");
+  await expectFit(page);
+  await page.keyboard.press("Escape");
+  held = false;
+  await page.locator(".refresh").click();
+  await expect(page.locator(".freshness.connected")).toBeVisible();
+  await expect(page.locator(".issue-notice")).toHaveCount(0);
+  await expect(page.locator(".parking-details .count-block")).toContainText("~27");
+  await expect(page.locator(".parking-details .garage-outlook")).toBeVisible();
+});
+
+test("with both feeds paused the Chinese mobile page stays usable and each feed recovers independently", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await load(page);
+  await page.unrouteAll();
+  const issue = { reason: "frozen", since: new Date(at - 190 * time).toISOString() };
+  let state = 0;
+  await page.route("**/parking.json?*", route => route.fulfill({ json: {
+    ...snapshot, campus: state < 2 ? { ...snapshot.campus, issue } : snapshot.campus,
+    city: state < 1 ? { ...snapshot.city, issue: { reason: "jump" } } : snapshot.city,
+  } }));
+  await page.locator(".refresh").click();
+  await expect(page.locator(".freshness")).toContainText("Counts unavailable");
+  await expect(page.locator(".parking-card")).toHaveCount(16);
+  await expect(page.getByLabel("Sort by")).toHaveValue("price");
+  await expect(page.locator(".count-block.open")).toHaveCount(0);
+  await expect(page.locator(".issue-notice")).toContainText("changed sharply");
+  await expectFit(page);
+  await page.locator(".language").click();
+  await expect(page.locator(".issue-notice")).toContainText("自动显示");
+  await expect(page.locator(".issue-notice")).toContainText("长时间未变");
+  await expect(card(page, "city-5")).not.toContainText("754");
+  await page.locator(".issue-notice button").click();
+  await expect(page.locator("dialog")).toContainText("校方未提供发布时间");
+  await expect(page.locator("dialog")).toContainText("市府发布");
+  await expectFit(page);
+  await checkAccessibility(page);
+  await page.keyboard.press("Escape");
+  state = 1;
+  await page.locator(".refresh").click();
+  await expect(card(page, "city-5").locator(".count-block")).toContainText("754");
+  await expect(card(page, "campus-6").locator(".count-block")).toContainText("暂无实时数据");
+  await expect(page.locator(".issue-notice")).not.toContainText("市营");
+  await card(page, "city-5").locator(".card-trigger").click();
+  await expect(page.locator(".issue-notice")).toHaveCount(0);
+  await page.locator(".back").click();
+  state = 2;
+  await page.locator(".refresh").click();
+  await expect(page.locator(".freshness.connected")).toBeVisible();
+  await expect(card(page, "campus-6").locator(".count-block")).toContainText("12");
+  await expect(page.locator(".issue-notice")).toHaveCount(0);
+  await expectFit(page);
+});
+
+test("an open tab releases the hold on the next confirmed minute poll without a click", async ({ page }) => {
+  await page.clock.install({ time: at });
+  let phase = "frozen";
+  let requests = 0;
+  await page.route("**/parking.json?*", route => {
+    const fetched = new Date(at + requests++ * time).toISOString();
+    const issue = phase === "healthy" ? undefined : { reason: phase, since: checkedAt };
+    return route.fulfill({ json: {
+      qualityVersion: 1, campus: { ...snapshot.campus, checkedAt: fetched, issue },
+      city: { ...snapshot.city, checkedAt: fetched, publishedAt: fetched },
+    } });
+  });
+  await page.goto("./");
+  const label = card(page, "campus-6").locator(".count-block");
+  await expect(label).toHaveText("No live count");
+  phase = "confirming";
+  await page.clock.fastForward(61_000);
+  await expect(label).toHaveText("Checking");
+  phase = "healthy";
+  await page.clock.fastForward(61_000);
+  await expect(label).toContainText("12");
+  await expect(page.locator(".freshness.connected")).toBeVisible();
+  await expect(page.locator(".issue-notice")).toHaveCount(0);
+  expect(requests).toBeGreaterThanOrEqual(3);
 });

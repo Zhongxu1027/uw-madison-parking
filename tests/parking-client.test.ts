@@ -40,7 +40,7 @@ test("bad numbers, duplicate IDs and corrupt forecasts never break the other fee
   const garage = { id: "campus-17", name: "Lot 17", lot: "17", coordinates: [-89.41, 43.07], available: 50 };
   const campus = { ...feed, garages: [garage, { ...garage, available: -1, outlook: { forecasts: null } }, null,
     { ...garage, id: "campus-6", coordinates: [999, 70] }] };
-  t.mock.method(globalThis, "fetch", async () => Response.json({ campus, city: { garages: "invalid" }, failed: {} }));
+  t.mock.method(globalThis, "fetch", async () => Response.json({ qualityVersion: 1, campus, city: { garages: "invalid" }, failed: {} }));
   const data = await readParking(liveUrl, new AbortController().signal);
   assert.equal(data.city, null);
   assert.equal(data.campus?.garages.length, 1);
@@ -52,4 +52,18 @@ test("a wholly invalid live response falls back to the static snapshot", async t
   const data = await readParking(liveUrl, new AbortController().signal);
   assert.deepEqual(data.failed, ["campus", "city"]);
   assert.deepEqual(data.campus, feed);
+});
+
+test("a pre-protection response or a held feed never exposes numbers, even if its raw values are present", async t => {
+  const garage = { id: "campus-17", name: "Lot 17", lot: "17", coordinates: [-89.41, 43.07], available: 522 };
+  const campus = { ...feed, garages: [garage] };
+  let data: unknown = { campus };
+  t.mock.method(globalThis, "fetch", async () => Response.json(data));
+  const old = await readParking(liveUrl, new AbortController().signal);
+  assert.equal(old.campus?.garages[0].available, null);
+  assert.equal(old.campus?.issue?.reason, "unverified");
+  data = { qualityVersion: 1, campus: { ...campus, issue: { reason: "frozen", since: "invalid" } } };
+  const held = await readParking(liveUrl, new AbortController().signal);
+  assert.equal(held.campus?.garages[0].available, null);
+  assert.deepEqual(held.campus?.issue, { reason: "frozen" });
 });
