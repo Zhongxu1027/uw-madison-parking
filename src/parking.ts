@@ -92,9 +92,9 @@ export type ParkingRow = {
   stale: boolean;
 };
 
-type AvailabilityStatus = "restricted" | "unknown" | "old" | "full" | "limited" | "available";
+export type AvailabilityStatus = "restricted" | "unknown" | "old" | "full" | "limited" | "available";
 
-function availabilityStatus({ garage, stale }: ParkingRow, now: number): AvailabilityStatus {
+export function availabilityStatus({ garage, stale }: ParkingRow, now: number): AvailabilityStatus {
   if (needsEntryCheck(garage, now)) return "restricted";
   if (garage.available === null) return "unknown";
   if (stale) return "old";
@@ -102,7 +102,7 @@ function availabilityStatus({ garage, stale }: ParkingRow, now: number): Availab
   return garage.available < 20 ? "limited" : "available";
 }
 
-function hasSpaces(status: AvailabilityStatus) {
+export function hasSpaces(status: AvailabilityStatus) {
   return status === "available" || status === "limited";
 }
 
@@ -113,30 +113,38 @@ export function isRecommended(row: ParkingRow, now: number) {
 export function rankGarages(rows: ParkingRow[], destination: Coordinates | null, now: number) {
   const ranked = rows.map(row => {
     const status = availabilityStatus(row, now);
-    return { ...row, status, recommended: hasSpaces(status),
+    return { ...row, status, recommended: hasSpaces(status), count: row.garage.available,
       distance: destination ? distanceMeters(row.garage.coordinates, destination) : null };
   });
+  return recommendedOrder(ranked);
+}
+
+type Ranked = ParkingRow & {
+  status: AvailabilityStatus; count: number | null; recommended: boolean; distance: number | null;
+};
+
+export function recommendedOrder<T extends Ranked>(ranked: T[]) {
   const nearestOpen = Math.min(...ranked.filter(row => row.recommended).map(row => row.distance ?? Infinity));
-  function group(row: typeof ranked[number]) {
-    if (!destination) return row.recommended ? 0 : 1;
+  function group(row: T) {
+    if (row.distance === null) return row.recommended ? 0 : 1;
     if (row.status === "restricted" || row.status === "full") return 3;
     if (row.recommended) return 1;
-    return row.distance! < nearestOpen ? 0 : 2;
+    return row.distance < nearestOpen ? 0 : 2;
   }
   return ranked.sort((a, b) => {
     const priority = group(a) - group(b);
     if (priority) return priority;
     if (a.distance !== null && b.distance !== null) return a.distance - b.distance;
-    if (a.recommended && b.recommended) return b.garage.available! - a.garage.available!;
+    if (a.recommended && b.recommended) return b.count! - a.count!;
     return a.garage.name.localeCompare(b.garage.name, "en");
   });
 }
 
 export function isStale(source: Source, feed: Feed, failed: boolean, now: number) {
   const checked = Date.parse(feed.checkedAt);
-  const timestamp = source === "city" && feed.publishedAt ? Math.min(checked, Date.parse(feed.publishedAt)) : checked;
-  const age = now - timestamp;
-  return failed || !Number.isFinite(age) || age >= 15 * 60_000;
+  const timestamps = [checked];
+  if (source === "city" && feed.publishedAt) timestamps.push(Date.parse(feed.publishedAt));
+  return failed || timestamps.some(at => !Number.isFinite(at) || now - at >= 15 * 60_000 || at - now > 2 * 60_000);
 }
 
 export function navigationUrl(garage: Garage) {
@@ -144,4 +152,10 @@ export function navigationUrl(garage: Garage) {
   const destination = garage.id === CITY_GARAGE.id ? "415 N Lake St, Madison, WI" : `${latitude},${longitude}`;
   const query = new URLSearchParams({ api: "1", destination, travelmode: "driving" });
   return `https://www.google.com/maps/dir/?${query}`;
+}
+
+export function returnDirections(garage: Garage) {
+  const [lon, lat] = garage.coordinates;
+  const params = new URLSearchParams({ api: "1", destination: lat + "," + lon, travelmode: "walking" });
+  return "https://www.google.com/maps/dir/?" + params;
 }

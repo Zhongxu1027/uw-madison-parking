@@ -4,3 +4,6 @@ dist/
 public/parking.json
 .wrangler/
 .dev.vars
+test-results/
+playwright-report/
+.env*.local

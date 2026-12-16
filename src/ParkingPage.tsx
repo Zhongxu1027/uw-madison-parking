@@ -1,318 +1,370 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, CarFront, Clock3, Map, MapPin, RefreshCw } from "lucide-react";
-import {
-  CAMPUS_HOURS_URL, CAMPUS_MAP_URL, CITY_AVAILABILITY_URL, CITY_GARAGE,
-  CITY_GARAGE_URL, hasLateEntryRestriction,
-  isStale, MADISON_TIME_ZONE, navigationUrl, rankGarages,
-} from "./parking";
-import type { Feed, Garage, Source } from "./parking";
-
-import { copy, formatDistance, formatHours, formatMadisonTime, LANGUAGE_KEY, type Language } from "./language";
-import { readParking, newestFeed, type Snapshot } from "./parking-client";
-import { HOSPITAL_PARKING_URL, madisonRateTime, visitorRate } from "./visitor-rates";
-import BuildingSearch, { buildings } from "./BuildingSearch";
-import GarageOutlook from "./GarageOutlook";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, ArrowUpRight, Bookmark, CircleAlert, Info, SearchX, Share2, X } from "lucide-react";
 import { countEvent } from "./analytics";
-import { walkingUrl, type Building } from "./buildings";
-import campusDirectory from "./data/garages.json";
+import { type Building } from "./buildings";
+import BuildingSearch, { buildings } from "./BuildingSearch";
+import CarDialog from "./CarDialog";
+import Header, { DataStatus, feedHealth } from "./Header";
+import { copy } from "./language";
+import CampusMap from "./map/CampusMap";
+import { mapBounds, project } from "./map/geometry";
+import { walkingRoutes } from "./map/walking";
+import Modal from "./Modal";
+import { ParkingCard, ParkingDetails } from "./ParkingResults";
+import { CAMPUS_MAP_URL, type Coordinates } from "./parking";
+import { usePersonal } from "./personal";
+import {
+  activeFilterCount, arrivalTime, clock, DEFAULT_FILTERS, DEFAULT_STAY, filterParking, isLater,
+  planParking, readVisit, shortDate, updatePlanUrl, type Filters, type PlannedRow, type Sort, type Visit,
+} from "./planner";
+import PlannerControls, { SortPicker } from "./PlannerControls";
+import { useCampusMap, useParking } from "./site-data";
+import { ui } from "./ui";
 
-const knownCampus: Garage[] = campusDirectory.map(row => ({ ...row, coordinates: [row.coordinates[0], row.coordinates[1]] }));
-
-const SOURCES = ["campus", "city"] as const;
-const REFRESH_INTERVAL = 60_000;
-const liveUrl: string | undefined = import.meta.env.VITE_PARKING_API_URL;
-type FeedState = { feed: Feed | null; failed: boolean };
-const initialFeed: FeedState = { feed: null, failed: false };
-
-function mobileUpdate(states: Record<Source, FeedState>, now: number, language: Language) {
-  const t = copy[language];
-  const problems = SOURCES.filter(source => {
-    const { feed, failed } = states[source];
-    return !feed || isStale(source, feed, failed, now);
-  });
-  if (problems.length) {
-    return problems.map(source => {
-      const { feed, failed } = states[source];
-      const label = source === "campus" ? t.campusShort : t.cityShort;
-      return `${label} · ${failed ? t.updateFailed : feed ? t.stale : t.loading}`;
-    }).join(" / ");
-  }
-  const campus = states.campus.feed!;
-  const city = states.city.feed!;
-  const oldest = Math.min(Date.parse(campus.checkedAt), Date.parse(city.publishedAt ?? city.checkedAt));
-  const time = new Intl.DateTimeFormat(language, {
-    timeZone: MADISON_TIME_ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23",
-  }).format(oldest);
-  return `✓ ${t.asOf(time)}`;
-}
-
-function SourceStatus({ source, state, now, language }: { source: Source; state: FeedState; now: number; language: Language }) {
-  const t = copy[language];
-  const { feed, failed } = state;
-  const stale = feed && isStale(source, feed, failed, now);
-  const time = source === "campus" ? feed?.checkedAt : feed?.publishedAt;
-  const status = failed ? (feed ? t.updateFailed : t.unavailable) : stale ? t.stale : feed ? t.updated : t.loading;
-
-  return (
-    <div className="source-row">
-      <div>
-        <a className="source-name" href={source === "campus" ? CAMPUS_MAP_URL : CITY_AVAILABILITY_URL} target="_blank" rel="noreferrer">
-          {t[source]}<ArrowUpRight size={13} aria-hidden="true" />
-        </a>
-        {liveUrl && source === "city" && feed && <div className="source-time">{t.checked} · {formatMadisonTime(feed.checkedAt, language)}</div>}
-        <div className="source-time">{time ? `${source === "campus" ? t.checked : t.published} · ${formatMadisonTime(time, language)}` : feed ? t.noTime : t.waiting}</div>
-      </div>
-      <span className={`connection ${failed || stale ? "warning" : feed ? "connected" : ""}`}>{status}</span>
-    </div>
-  );
-}
-
-function GarageCard({ row, rateTime, destination, language }: {
-  row: ReturnType<typeof rankGarages>[number]; rateTime: ReturnType<typeof madisonRateTime>; destination: Building | null; language: Language;
-}) {
-  const t = copy[language];
-  const { garage, source, stale, distance, status } = row;
-  const rate = visitorRate(garage, source, rateTime, language);
-  const count = stale ? null : garage.available;
-  const tone = { available: "open", limited: "warning", restricted: "warning", old: "unknown", unknown: "unknown", full: "full" }[status];
-
-  return (
-    <li className={`garage-card ${source === "city" ? "municipal" : ""}`}>
-      <div className="card-header">
-        <span className={`lot-label ${source === "city" ? "city-label" : ""}`}>{garage.lot ? t.lot(garage.lot) : t.cityLot}</span>
-        <span className={`garage-state ${tone}`}><span className="state-dot" aria-hidden="true" />{t[status]}</span>
-      </div>
-      <div className="card-main">
-        <div className="garage-info">
-          <h3>{garage.name}</h3>
-          <p className="address"><MapPin size={14} aria-hidden="true" />{garage.address || t.addressFallback}</p>
-        </div>
-        <div className={`vacancy ${tone}`} aria-label={count === null ? undefined : t.openSpaces(count)}>
-          <span>{count === null ? "—" : count.toLocaleString(language)}</span>
-          {count !== null && <small>{t.spaceUnit(count)}</small>}
-        </div>
-      </div>
-      {count === null && <p className="count-note">{t.noLive}
-        {garage.available === null && source === "campus" && (garage.lot === "75" || garage.lot === "130") && ` ${t.feedOmission}`}
-      </p>}
-      {hasLateEntryRestriction(garage) && <p className="restriction"><Clock3 size={14} aria-hidden="true" />{t.restriction}</p>}
-      {distance !== null && <div className="distance">{formatDistance(distance, language)}</div>}
-      {count !== null && garage.outlook && <GarageOutlook outlook={garage.outlook} language={language} />}
-      <div className="visitor-rate">
-        <div className="rate-heading">
-          <span>{t.currentRate}</span>
-          <a href={rate.url} target="_blank" rel="noreferrer">{t.rateSource}<ArrowUpRight size={12} aria-hidden="true" /></a>
-        </div>
-        <strong className="rate-price">{rate.price}</strong>
-        <p>{rate.detail}</p>
-        {rate.eventNote && <p>{rate.eventNote}</p>}
-        {rate.validation && <p><a href={HOSPITAL_PARKING_URL} target="_blank" rel="noreferrer">{rate.validation}</a></p>}
-      </div>
-      <div className="card-footer">
-        <details>
-          <summary>{t.rules}</summary>
-          {rate.scheduleNote && <p>{rate.scheduleNote}</p>}
-          {rate.otherRates.map(([label, price, detail]) => <p key={label}><strong>{label} · {price}</strong><br />{detail}</p>)}
-          {rate.showMapHours && <p>{formatHours(garage, language)}</p>}
-          <a href={source === "campus" ? CAMPUS_HOURS_URL : CITY_GARAGE_URL} target="_blank" rel="noreferrer">{t.official}<ArrowUpRight size={12} aria-hidden="true" /></a>
-        </details>
-        <div className="route-links">
-          {destination && <a className="directions" href={walkingUrl(garage.coordinates, destination.point)}
-            onClick={() => countEvent("route-walk")}
-            aria-label={t.walkLabel(garage.name, destination.name)} target="_blank" rel="noreferrer">{t.walk}<ArrowUpRight size={14} aria-hidden="true" /></a>}
-          <a className="directions" href={navigationUrl(garage)} onClick={() => countEvent("route-drive")} aria-label={t.driveLabel(garage.name)} target="_blank" rel="noreferrer">
-            {t.drive}<ArrowUpRight size={15} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-    </li>
-  );
-}
+const initial = new URLSearchParams(window.location.search);
 
 export default function ParkingPage() {
-  const [language, setLanguage] = useState<Language>(() => {
-    try {
-      return localStorage.getItem(LANGUAGE_KEY) === "zh-CN" ? "zh-CN" : "en";
-    } catch {
-      return "en";
-    }
-  });
-  const t = copy[language];
+  const person = usePersonal();
+  const { language, favorites, car } = person;
+  const t = copy[language], u = ui[language];
+  const parking = useParking();
+  const { now, pending } = parking;
+  const map = useCampusMap();
+  const [visit, setVisit] = useState<Visit>(() => readVisit(initial, Date.now()));
+  const [place, setPlace] = useState<Building | null>(() => buildings.find(b => b.id === initial.get("b")) ?? null);
+  const destination = useMemo(() => place && !place.id ? { ...place, name: u.location } : place, [place, u]);
+  const [sort, setSort] = useState<Sort>(place ? "closest" : "spaces");
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [selectedId, setSelectedId] = useState(() => initial.get("lot"));
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [dialog, setDialog] = useState<"car" | "share" | null>(null);
+  const [parkId, setParkId] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [message, setMessage] = useState("");
+  const toastTimer = useRef<number | undefined>(undefined);
+  const hasSelected = useRef(false);
+  const list = useRef<HTMLElement>(null);
+  const previousScroll = useRef({ page: 0, list: 0 });
+  const focusDetail = useRef(false);
+  const restoreFocus = useRef<string | null>(null);
+  const locationAttempt = useRef(0);
+
+  const notify = useCallback((text: string) => {
+    window.clearTimeout(toastTimer.current);
+    setMessage(text);
+    toastTimer.current = window.setTimeout(() => setMessage(""), 3400);
+  }, []);
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = t.pageTitle;
     document.querySelector('meta[name="description"]')?.setAttribute("content", t.description);
   }, [language, t]);
 
-  function chooseLanguage(next: Language) {
-    setLanguage(next);
+  const garages = useMemo(() => parking.rows.map(row => row.garage), [parking.rows]);
+  const walks = useMemo(() => destination && map.data ?
+    walkingRoutes(map.data.walk, destination.point, garages) : new Map(), [map.data, destination, garages]);
+  const rows = useMemo(() => planParking(parking.rows, destination?.point ?? null, walks, now, visit),
+    [parking.rows, destination, walks, now, visit]);
+  const scope = useMemo(() => savedOnly ? rows.filter(row => favorites.includes(row.garage.id)) : rows,
+    [rows, favorites, savedOnly]);
+  const later = isLater(visit.arrival);
+  const hasCounts = !later || scope.some(row => row.count !== null);
+  const applied = useMemo<Filters>(() => !hasCounts && filters.spaces ? { ...filters, spaces: 0 } : filters, [filters, hasCounts]);
+  const order = sort === "spaces" && !hasCounts ? "price" : sort;
+  const visible = useMemo(() => filterParking(scope, applied, order), [scope, applied, order]);
+  const selected = rows.find(row => row.garage.id === selectedId) ?? null;
+  const returning = !!selected && car?.id === selected.garage.id && !!destination && !destination.id;
+  const mapRows = useMemo(() => {
+    if (returning && selected) return [selected];
+    return selected && !visible.includes(selected) ? [selected, ...visible] : visible;
+  }, [selected, visible, returning]);
+  const start = arrivalTime(visit.arrival, now);
+  const hasFilters = activeFilterCount(applied) > 0;
+  const health = feedHealth({ ...parking, language });
+
+  useEffect(() => {
+    if ("at" in visit.arrival && visit.arrival.at <= now) {
+      setVisit(previous => ({ ...previous, arrival: { after: 0 } }));
+      notify(u.pastTime);
+    }
+  }, [visit.arrival, now, notify, u]);
+
+  useEffect(() => {
+    if (pending && selectedId && !selected) return;
+    const url = updatePlanUrl(new URL(window.location.href), place?.id || null, selected?.garage.id ?? null, visit);
+    const state = window.history.state;
+    if (url.href !== window.location.href || (!selected && state?.parkingDetail)) {
+      window.history.replaceState({ ...state, parkingDetail: !!selected && !!state?.parkingDetail }, "", url);
+    }
+  }, [place, selected, visit, pending, selectedId]);
+
+  const shareLink = updatePlanUrl(new URL(location.pathname, location.origin), place?.id || null, selected?.garage.id ?? null, visit).href;
+  async function share() {
     try {
-      localStorage.setItem(LANGUAGE_KEY, next);
+      await navigator.clipboard.writeText(shareLink);
+      notify(u.copied);
+      setDialog(null);
     } catch {
-      // The selection still applies to this visit if the browser blocks storage.
+      setDialog("share");
     }
   }
 
-  const [states, setStates] = useState({ campus: initialFeed, city: initialFeed });
-  const [destination, setDestination] = useState<Building | null>(() => {
-    const id = new URL(window.location.href).searchParams.get("b");
-    return buildings.find(place => place.id === id) ?? null;
-  });
-  const hasSelected = useRef(false);
-  function chooseDestination(place: Building | null) {
-    setDestination(place);
-    const url = new URL(window.location.href);
-    if (place) {
-      url.searchParams.set("b", place.id);
-      countEvent(`building-${place.id}`);
+  function resetScroll() {
+    setHovered(null);
+    if (list.current) list.current.scrollTop = 0;
+    if (window.matchMedia("(max-width: 800px)").matches) window.scrollTo({ top: 0 });
+  }
+
+  function chooseDestination(next: Building | null) {
+    locationAttempt.current++;
+    setLocating(false);
+    setPlace(next);
+    setSelectedId(null);
+    setExpanded(false);
+    setSort(next ? "closest" : "spaces");
+    if (!next) setFilters(previous => ({ ...previous, maxWalk: null }));
+    if (next?.id) {
+      person.remember(next.id);
+      countEvent(`building-${next.id}`);
       if (!hasSelected.current) {
         hasSelected.current = true;
         countEvent("first-selection");
       }
-    } else {
-      url.searchParams.delete("b");
     }
-    window.history.replaceState(window.history.state, "", url);
+    resetScroll();
   }
-  const [busy, setBusy] = useState(true);
-  const [now, setNow] = useState(Date.now);
-  const inFlight = useRef<AbortController | null>(null);
-  const lastStarted = useRef<number | null>(null);
 
-  const refresh = useCallback(async () => {
-    if (inFlight.current) return;
-    const request = new AbortController();
-    inFlight.current = request;
-    lastStarted.current = performance.now();
-    setBusy(true);
+  function locate(forCar?: string) {
+    if (!navigator.geolocation) { notify(u.locationError); return; }
+    const attempt = ++locationAttempt.current;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (attempt !== locationAttempt.current) return;
+      setLocating(false);
+      const point: Coordinates = [coords.longitude, coords.latitude];
+      const [x, y] = project(point);
+      if (x < mapBounds.left || x > mapBounds.right || y < mapBounds.top || y > mapBounds.bottom) {
+        notify(u.notNearby);
+        return;
+      }
+      const here = { id: "", name: u.location, address: "", departments: [], point };
+      if (forCar) {
+        setPlace(here);
+        setSort("closest");
+        resetScroll();
+      } else chooseDestination(here);
+    }, () => {
+      if (attempt !== locationAttempt.current) return;
+      setLocating(false);
+      notify(u.locationError);
+    }, { enableHighAccuracy: true, timeout: 12_000, maximumAge: 60_000 });
+  }
 
-    let result: Snapshot | null = null;
-    try {
-      result = await readParking(liveUrl, request.signal);
-    } catch {
-      // Keep the last successful result visible during a failed refresh.
-    } finally {
-      if (inFlight.current === request) inFlight.current = null;
+  function showAll() {
+    setFilters(DEFAULT_FILTERS);
+    setSavedOnly(false);
+    setSelectedId(null);
+    setExpanded(false);
+    resetScroll();
+  }
+
+  function openDetails(id: string) {
+    locationAttempt.current++;
+    setLocating(false);
+    if (!selected) {
+      previousScroll.current = { page: window.scrollY, list: list.current?.scrollTop ?? 0 };
+      const url = updatePlanUrl(new URL(window.location.href), place?.id || null, id, visit);
+      window.history.pushState({ ...window.history.state, parkingDetail: true }, "", url);
     }
-    if (request.signal.aborted) return;
+    focusDetail.current = true;
+    setHovered(null);
+    setSelectedId(id);
+    setExpanded(false);
+    setDialog(null);
+  }
 
-    setStates(previous => ({
-      campus: { feed: newestFeed(previous.campus.feed, result?.campus), failed: !result?.campus || !!result.failed?.includes("campus") },
-      city: { feed: newestFeed(previous.city.feed, result?.city), failed: !result?.city || !!result.failed?.includes("city") },
-    }));
-    setNow(Date.now());
-    setBusy(false);
+  const back = useCallback(() => {
+    locationAttempt.current++;
+    setLocating(false);
+    if (window.history.state?.parkingDetail) {
+      window.history.back();
+      return;
+    }
+    restoreFocus.current = selectedId;
+    setSelectedId(null);
+    setHovered(null);
+  }, [selectedId]);
+
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = previous; };
   }, []);
 
   useEffect(() => {
-    let timer: number | undefined;
-    const scheduleRefresh = () => {
-      window.clearTimeout(timer);
-      if (document.visibilityState !== "visible") return;
-      const wallTime = Date.now();
-      setNow(wallTime);
-      if (lastStarted.current === null || performance.now() - lastStarted.current >= REFRESH_INTERVAL) {
-        void refresh();
+    function onPop() {
+      locationAttempt.current++;
+      setLocating(false);
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("lot");
+      // Returning from a detail keeps visit edits and the private, in-memory
+      // location. Never serialize GPS or parking notes into browser history.
+      if (!id && selectedId) {
+        restoreFocus.current = selectedId;
+      } else {
+        if (params.get("b") !== (place?.id || null)) {
+          const building = buildings.find(b => b.id === params.get("b")) ?? null;
+          setPlace(building);
+          setSort(building ? "closest" : "spaces");
+          if (!building) setFilters(previous => ({ ...previous, maxWalk: null }));
+        }
+        setVisit(readVisit(params, Date.now()));
+        focusDetail.current = !!id;
       }
-      const elapsed = lastStarted.current === null ? 0 : performance.now() - lastStarted.current;
-      const untilMinuteChange = REFRESH_INTERVAL - wallTime % REFRESH_INTERVAL;
-      timer = window.setTimeout(scheduleRefresh, Math.max(1, Math.min(untilMinuteChange, REFRESH_INTERVAL - elapsed)));
+      setSelectedId(id);
+      setExpanded(false);
+      setDialog(null);
+      setHovered(null);
+    }
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [selectedId, place]);
+
+  useLayoutEffect(() => {
+    const panel = list.current;
+    if (!panel) return;
+    if (selectedId) {
+      panel.scrollTop = 0;
+      if (focusDetail.current) panel.querySelector<HTMLButtonElement>(".back")?.focus({ preventScroll: true });
+      focusDetail.current = false;
+      if (window.matchMedia("(max-width: 800px)").matches) window.scrollTo({ top: 0 });
+    } else if (restoreFocus.current) {
+      const id = restoreFocus.current;
+      restoreFocus.current = null;
+      panel.scrollTop = previousScroll.current.list;
+      window.scrollTo({ top: previousScroll.current.page });
+      const item = Array.from(panel.querySelectorAll<HTMLElement>(".parking-card")).find(el => el.dataset.id === id);
+      item?.querySelector("button")?.focus({ preventScroll: true });
+    }
+  }, [selectedId]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+      if (expanded) setExpanded(false);
+      else if (selectedId) back();
+      else if (savedOnly) setSavedOnly(false);
     };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [expanded, selectedId, savedOnly, back]);
 
-    scheduleRefresh();
-    document.addEventListener("visibilitychange", scheduleRefresh);
-    window.addEventListener("online", scheduleRefresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", scheduleRefresh);
-      window.removeEventListener("online", scheduleRefresh);
-      inFlight.current?.abort();
-      inFlight.current = null;
-      lastStarted.current = null;
+  function itemProps(row: PlannedRow) {
+    const id = row.garage.id;
+    const saved = favorites.includes(id);
+    return {
+      row, language, visit, saved, parked: car?.id === id,
+      onSave: () => {
+        person.toggleFavorite(id);
+        notify(saved ? u.favoriteRemoved : u.favoriteAdded);
+      },
     };
-  }, [refresh]);
+  }
 
-  const rows = rankGarages(SOURCES.flatMap(source => {
-    const { feed, failed } = states[source];
-    const garages = feed?.garages ?? (source === "city" ? [CITY_GARAGE] : knownCampus);
-    const stale = feed ? isStale(source, feed, failed, now) : false;
-    return garages.map(garage => ({ garage, source, stale }));
-  }), destination?.point ?? null, now);
+  const status = <DataStatus {...parking} language={language}
+    onRefresh={() => void parking.refresh().then(ok => notify(ok ? u.refreshSuccess : u.refreshedOld))} />;
 
-  const rateTime = madisonRateTime(now);
-  const available = rows.filter(row => row.recommended);
-  const pending = busy && !states.campus.feed && !states.city.feed && !states.campus.failed && !states.city.failed;
-
-  return (
-    <>
-      <header className="masthead">
-        <div className="frame masthead-inner">
-          <div className="brand"><span className="brand-mark" aria-hidden="true">P</span><span>UW–Madison<span className="brand-divider" /><span className="brand-caption">{t.brand}</span></span></div>
-          <div className="header-actions">
-            <a className="map-link" href={CAMPUS_MAP_URL} target="_blank" rel="noreferrer" aria-label={t.campusMap}>
-              <Map size={17} aria-hidden="true" /><span>{t.campusMap}</span>
-            </a>
-            <div className="language-switch" role="group" aria-label={t.language}>
-              <button type="button" lang="en" aria-pressed={language === "en"} onClick={() => chooseLanguage("en")}>English</button>
-              <button type="button" lang="zh-CN" aria-pressed={language === "zh-CN"} onClick={() => chooseLanguage("zh-CN")}>中文</button>
-            </div>
-          </div>
+  return <div className={"parking-app" + (expanded ? " expanded" : "") + (selected ? " showing-detail" : "")}>
+    <Header expanded={expanded} language={language} onLanguage={person.toggleLanguage} savedOnly={savedOnly} savedCount={favorites.length}
+      onSaved={() => { setSavedOnly(!savedOnly); setSelectedId(null); setExpanded(false); resetScroll(); }}
+      onHome={() => { showAll(); chooseDestination(null); setVisit({ arrival: { after: 0 }, stay: DEFAULT_STAY }); }}
+      parked={!!car} onCar={() => { setParkId(null); setDialog("car"); }}>
+      {status}
+    </Header>
+    <main className="workspace">
+      <section className="planner" inert={expanded} aria-labelledby="parking-title">
+        <div className="planner-heading">
+          <h1 id="parking-title">{u.heading}</h1>
+          <img className="campus-sketch" alt="" src="./campus.svg" />
         </div>
-      </header>
-
-      <main className="frame">
-        <section className={destination ? "hero has-destination" : "hero"} aria-labelledby="title">
-          <div className="hero-copy">
-            <div className="hero-tag"><CarFront size={16} aria-hidden="true" />{t.section}</div>
-            <h1 id="title">{t.title}</h1>
-            <p>{t.intro}</p>
-            <button className="refresh" onClick={() => void refresh()} disabled={busy} aria-label={busy ? t.refreshing : t.refresh}>
-              <RefreshCw size={16} className={busy ? "spinning" : ""} aria-hidden="true" /><span>{busy ? t.refreshing : t.refresh}</span>
-            </button>
-            <span className="refresh-note">{t.refreshNote}</span>
+        <BuildingSearch destination={destination} language={language} garages={garages} recent={person.recent}
+          onForget={() => person.remember()} onChange={chooseDestination} onSelect={openDetails} onLocate={() => locate()} locating={locating} />
+        <PlannerControls language={language} visit={visit} now={now} filters={applied} hasPlace={!!destination} hasCounts={hasCounts}
+          rows={scope} setVisit={next => { setVisit(next); resetScroll(); }}
+          setFilters={next => { setFilters(next); setSelectedId(null); resetScroll(); }} />
+        {(destination || later) && <div className="trip-summary">
+          <div>
+            {destination?.id && <a href={CAMPUS_MAP_URL + "?initObj=" + encodeURIComponent(destination.id)}
+              target="_blank" rel="noreferrer" title={t.mapPlace}>{destination.address || t.mapPlace}<ArrowUpRight size={12} /></a>}
+            {destination && !destination.id && <span>{u.location}</span>}
+            {later && <span>{shortDate(start, language)} · {clock(start, language)} · {u.madisonTime}</span>}
           </div>
-          <aside className="source-panel" aria-label={t.sources}>
-            <div className="source-heading"><Clock3 size={15} aria-hidden="true" />{t.latest}</div>
-            {SOURCES.map(source => <SourceStatus language={language} key={source} source={source} state={states[source]} now={now} />)}
-          </aside>
-        </section>
-
-        <section className="parking" aria-labelledby="parking-title">
-          <BuildingSearch language={language} destination={destination} onChange={chooseDestination} />
-
-          <div className="results-heading">
-            <h2 id="parking-title">{destination ? t.near(destination.name) : t.all}</h2>
-            <details className="mobile-sources">
-              <summary>{mobileUpdate(states, now, language)}</summary>
-              {SOURCES.map(source => <SourceStatus language={language} key={source} source={source} state={states[source]} now={now} />)}
-            </details>
-            <span className="results-count" aria-live="polite">
-              {pending ? t.checking : t.counts(available.length, rows.length)}
-            </span>
+          {(destination?.id || selected || later) && <button type="button" className="text-action" onClick={share}><Share2 size={14} />{u.copy}</button>}
+        </div>}
+      </section>
+      <CampusMap data={map.data} failed={map.failed} retry={map.retry} buildings={buildings} rows={mapRows} language={language}
+        destination={destination} selected={selected?.garage.id ?? null} hovered={hovered} parked={car?.id ?? null}
+        predicted={later} returning={returning} expanded={expanded} onExpand={() => setExpanded(!expanded)} onHover={setHovered}
+        onSelect={openDetails} onDestination={chooseDestination} locating={locating} onLocate={() => locate()} />
+      <section ref={list} inert={expanded} className="result-panel" aria-label={u.lots}>
+        {person.blocked && <p role="status" className="notice"><CircleAlert size={16} />{u.deviceOnly}</p>}
+        {!pending && !health.current && !returning && <p role="status" className="notice"><CircleAlert size={16} />
+          {parking.offline ? u.offlineHint : health.partial ? u.partialData : u.noData}
+        </p>}
+        {selected ? <ParkingDetails {...itemProps(selected)} start={start} carNote={car?.id === selected.garage.id ? car.note : ""} destination={destination} onBack={back}
+          onPark={() => { setParkId(selected.garage.id); setDialog("car"); }} onShare={share} /> :
+        <>
+          <div className="result-heading">
+            <h2 aria-live="polite">{savedOnly ? u.savedLots : u.lots}<span>{visible.length}</span></h2>
+            <SortPicker language={language} sort={order} hasCounts={hasCounts} setSort={value => { setSort(value); resetScroll(); }} hasPlace={!!destination} />
           </div>
-
-          {destination && <details className="sort-note"><summary>{t.sortLabel}</summary><p>{t.sort}</p></details>}
-          {states.campus.failed && <p className="notice" role="status">{t.campusError}<a href={CAMPUS_MAP_URL} target="_blank" rel="noreferrer">{t.campusHelp}</a></p>}
-          {states.city.failed && <p className="notice" role="status">{t.cityError}<a href={CITY_AVAILABILITY_URL} target="_blank" rel="noreferrer">{t.cityHelp}</a></p>}
-          {pending ? (
-            <div className="garage-grid" aria-hidden="true">
-              {[0, 1, 2].map(key => <div className="skeleton" key={key}><span /><span /><span /></div>)}
-            </div>
-          ) : (
-            <ul className="garage-grid" aria-label={t.garageList}>
-              {rows.map(row => <GarageCard language={language} row={row} rateTime={rateTime} destination={destination} key={row.garage.id} />)}
+          {(savedOnly || hasFilters) && <div className="applied-filters">
+            {savedOnly && <button type="button" onClick={() => setSavedOnly(false)}>{u.saved}<X size={13} /></button>}
+            {hasFilters && <button type="button" onClick={() => setFilters(DEFAULT_FILTERS)}>{u.resetFilters}<X size={13} /></button>}
+          </div>}
+          {later && <p className="plan-notice"><Info size={15} /><span>{!hasCounts ? u.noPredictions : u.nextNote}
+            {!hasCounts && <button type="button" onClick={() => setVisit({ ...visit, arrival: { after: 0 } })}>{u.showCurrent}</button>}
+          </span></p>}
+          {parking.showSkeleton ? <div aria-label={t.checking} className="loading-cards" role="status">
+            {[1, 2, 3].map(i => <div key={i} className="skeleton"><i /><i /><i /></div>)}
+          </div> : visible.length ? (
+            <ul className="parking-list" aria-label={t.garageList}>
+              {visible.map(row => <ParkingCard {...itemProps(row)} key={row.garage.id}
+                onSelect={() => openDetails(row.garage.id)} highlighted={hovered === row.garage.id} onHover={setHovered} />)}
             </ul>
-          )}
-        </section>
-        <footer className="footer">
-          <p><strong>{t.unofficial}</strong></p>
-          <p>{liveUrl ? t.minuteFooter : t.footer}</p>
-          <div className="footer-links">
-            <a href={CAMPUS_HOURS_URL} target="_blank" rel="noreferrer">{t.campusHours}<ArrowUpRight size={13} aria-hidden="true" /></a>
-            <a href={CITY_GARAGE_URL} target="_blank" rel="noreferrer">{t.cityDetails}<ArrowUpRight size={13} aria-hidden="true" /></a>
-          </div>
-        </footer>
-      </main>
-    </>
-  );
+          ) : <div className="empty-state">
+            {savedOnly && !scope.length ? <>
+              <Bookmark size={30} /><h3>{u.savedEmpty}</h3><p>{u.savedHint}</p>
+            </> : <>
+              <SearchX size={30} /><h3>{u.noMatch}</h3><p>{u.changeFilters}</p>
+            </>}
+            <button type="button" className="button outline" onClick={showAll}>{u.showAll}</button>
+          </div>}
+          <footer className="list-footer">
+            {destination && <p>{u.aboutWalk}</p>}
+            <p>{t.unofficial}</p>
+            <p>{u.feeNote}</p>
+            <div>
+              <a href={CAMPUS_MAP_URL} target="_blank" rel="noreferrer">{t.campusMap}<ArrowUpRight size={13} /></a>
+              <button type="button" onClick={resetScroll}><ArrowUp size={14} />{u.backTop}</button>
+            </div>
+          </footer>
+        </>}
+      </section>
+    </main>
+    {dialog === "car" && <CarDialog language={language} rows={parking.rows} now={now} car={car} initialId={parkId}
+      onClose={() => setDialog(null)} onShow={openDetails}
+      onReturn={id => { openDetails(id); locate(id); }}
+      onPark={value => { person.park(value); setDialog(null); if (value) notify(u.savedCar); }} />}
+    {dialog === "share" && <Modal language={language} title={u.sharePlan} onClose={() => setDialog(null)}>
+      <p className="help-text">{u.copyHelp}</p>
+      <input type="text" aria-label={u.copyUrl} readOnly value={shareLink} onFocus={event => event.target.select()} />
+      <p className="help-text">{u.sharePrivate}</p>
+    </Modal>}
+    <div role="status" className="toast" hidden={!message}>{message}</div>
+  </div>;
 }

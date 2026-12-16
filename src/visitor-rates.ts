@@ -7,7 +7,7 @@ export const HOSPITAL_PARKING_URL = "https://www.uwhealth.org/locations/universi
 
 type Schedule = "daily" | "weekdays" | "throughSaturday" | "hospital" | "picnic" | "city" | "unlisted";
 
-// UW Transportation Services, Visitor parking rates and Locations and hours, checked 2026-12-01.
+// UW Transportation Services, Visitor parking rates and Locations and hours, checked 2026-12-15.
 const campusSchedules = new Map(directory.map(garage => [garage.lot, garage.visitorRate as Schedule]));
 // Lot 63 shares the hospital tariff if it returns to the campus feed.
 campusSchedules.set("63", "hospital");
@@ -19,6 +19,11 @@ const clock = new Intl.DateTimeFormat("en-US", {
 export function madisonRateTime(now: number) {
   const parts = Object.fromEntries(clock.formatToParts(now).map(part => [part.type, part.value]));
   return { day: parts.weekday, minute: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+function scheduleFor(garage: Garage, source: Source): Schedule {
+  if (source === "campus") return campusSchedules.get(garage.lot ?? "") ?? "unlisted";
+  return garage.id === CITY_GARAGE.id ? "city" : "unlisted";
 }
 
 function currentBand(schedule: Schedule, { day, minute }: ReturnType<typeof madisonRateTime>) {
@@ -80,8 +85,7 @@ const zh: typeof en = {
 
 export function visitorRate(garage: Garage, source: Source, local: ReturnType<typeof madisonRateTime>, language: Language) {
   const t = language === "en" ? en : zh;
-  const schedule = source === "campus" ? campusSchedules.get(garage.lot ?? "") ?? "unlisted"
-    : garage.id === CITY_GARAGE.id ? "city" : "unlisted";
+  const schedule = scheduleFor(garage, source);
   const band = currentBand(schedule, local);
   const terms = t.schedules[schedule];
   const rates = {
@@ -106,4 +110,60 @@ export function visitorRate(garage: Garage, source: Source, local: ReturnType<ty
     // UW's lot-hours page supersedes the earlier start time in the Lot 130 map feed.
     showMapHours: schedule !== "picnic",
   };
+}
+
+type Band = ReturnType<typeof currentBand>;
+export type Charge = { band: Band; start: number; end: number; cents: number | null };
+export type Estimate = { cents: number | null; periods: Charge[]; closed: boolean };
+
+function charge(band: Band, minutes: number) {
+  const halfHours = Math.ceil(minutes / 30);
+  if (band === "free") return 0;
+  if (band === "daytime" || band === "picnicDay") {
+    const units = Math.min(halfHours, 6) + Math.ceil(Math.max(0, minutes - 180) / 60);
+    return Math.min(band === "picnicDay" ? 13 : 15, units) * 100;
+  }
+  if (band === "evening") return Math.min(5, Math.ceil(minutes / 60)) * 100;
+  if (band === "cityHourly") return halfHours * 90;
+  if (band === "cityCapped") return Math.min(800, halfHours * 90);
+  return null;
+}
+
+const MINUTE = 60_000;
+
+// All standard rate changes fall on a local half-hour. Advance by real elapsed
+// minutes so skipped and repeated Chicago clock hours are billed only as parked.
+export function estimateStay(garage: Garage, source: Source, arrival: number, minutes: number): Estimate {
+  const schedule = scheduleFor(garage, source);
+  const periods: Charge[] = [];
+  if (!Number.isFinite(arrival) || !Number.isInteger(minutes) || minutes <= 0 || minutes > 7 * 1440) {
+    return { cents: null, periods, closed: false };
+  }
+  let at = Math.floor(arrival / MINUTE) * MINUTE;
+  const departure = at + minutes * MINUTE;
+  while (at < departure) {
+    const local = madisonRateTime(at);
+    const band = currentBand(schedule, local);
+    const end = Math.min(departure, at + (30 - local.minute % 30) * MINUTE);
+    const last = periods.at(-1);
+    // On weekends the city cap resets at 05:00 even though the hourly band is unchanged.
+    if (last?.band === band && !(band === "cityCapped" && local.minute === 300)) {
+      last.end = end;
+    } else {
+      periods.push({ band, start: at, end, cents: null });
+    }
+    at = end;
+  }
+  let total: number | null = 0;
+  for (const period of periods) {
+    period.cents = charge(period.band, (period.end - period.start) / MINUTE);
+    total = total === null || period.cents === null ? null : total + period.cents;
+  }
+  return { cents: total, periods, closed: periods.some(period => period.band === "closed") };
+}
+
+export function formatCost(cents: number | null, language: Language) {
+  if (cents === null) return "—";
+  if (cents === 0) return language === "en" ? en.free : zh.free;
+  return "$" + (cents / 100).toFixed(cents % 100 ? 2 : 0);
 }
