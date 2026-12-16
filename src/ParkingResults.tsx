@@ -8,11 +8,14 @@ import { walkingUrl, type Building } from "./buildings";
 import { CHARGING_URL, CLEARANCE_URL, CONSTRUCTION_URL, clearances } from "./facilities";
 import GarageOutlook from "./GarageOutlook";
 import { copy, formatHours, type Language } from "./language";
-import { tones } from "./map/markers";
-import { CAMPUS_HOURS_URL, CITY_GARAGE_URL, hasLateEntryRestriction, navigationUrl, returnDirections } from "./parking";
+import { CAMPUS_HOURS_URL, CITY_GARAGE_URL, hasLateEntryRestriction, navigationUrl } from "./parking";
 import { clock, durationLabel, isLater, madisonInput, MINUTE, shortName, type PlannedRow, type Visit } from "./planner";
 import { statusText, ui } from "./ui";
 import { formatCost, HOSPITAL_PARKING_URL, madisonRateTime, visitorRate } from "./visitor-rates";
+
+const tones = {
+  available: "open", limited: "warning", full: "full", restricted: "restricted", old: "unknown", unknown: "unknown",
+};
 
 type ItemProps = {
   row: PlannedRow;
@@ -22,6 +25,10 @@ type ItemProps = {
   parked: boolean;
   onSave: () => void;
 };
+
+export function WalkCredit() {
+  return <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>;
+}
 
 function BookmarkButton({ row, language, saved, onSave }: ItemProps) {
   const u = ui[language];
@@ -62,16 +69,14 @@ function LotBadge({ row, language }: Pick<ItemProps, "row" | "language">) {
 }
 
 export function ParkingCard(props: ItemProps & {
-  onSelect: () => void; highlighted: boolean; onHover: (id: string | null) => void;
+  onSelect: () => void;
 }) {
-  const { row, language, visit, onSelect, onHover, highlighted, parked } = props;
+  const { row, language, visit, onSelect, parked } = props;
   const { garage, estimate, minutes } = row;
   const u = ui[language];
   const name = shortName(garage);
   const price = row.status === "restricted" ? "—" : formatCost(estimate.cents, language);
-  return <li className={"parking-card" + (highlighted ? " highlighted" : "")} data-id={garage.id}
-    onMouseEnter={() => onHover(garage.id)} onMouseLeave={() => onHover(null)}
-    onFocus={() => onHover(garage.id)} onBlur={() => onHover(null)}>
+  return <li className="parking-card" data-id={garage.id}>
     <div className="card-line">
       <h3><button type="button" className="card-trigger" onClick={onSelect} aria-label={name + " · " + u.details}>
         {name}<ChevronRight size={16} aria-hidden="true" />
@@ -89,8 +94,8 @@ export function ParkingCard(props: ItemProps & {
       <div className="cost-block" title={u.priceFor(durationLabel(visit.stay, language))}>
         <strong>{price}</strong><small>{u.estimate}</small>
       </div>
-      {minutes !== null && <div className="walk-block" title={u.minuteWalk(minutes)}>
-        <strong><Footprints size={14} />{u.walkMinutes(minutes)}</strong><small>{u.walk}</small>
+      {minutes !== null && <div className="walk-block" title={row.walk ? u.minuteWalk(minutes) : u.straightLine}>
+        <strong><Footprints size={14} />{!row.walk && "≈"}{u.walkMinutes(minutes)}</strong><small>{u.walk}</small>
       </div>}
       {row.status === "restricted" ? <span className="access-link">{u.details}<ChevronRight size={15} /></span> :
         <DriveLink row={row} language={language} />}
@@ -156,14 +161,12 @@ type DetailsProps = ItemProps & {
   onBack: () => void;
   onPark: () => void;
   onShare: () => void;
-  carNote: string;
 };
 
 export function ParkingDetails(props: DetailsProps) {
-  const { language, row, visit, parked, destination, onBack, onPark, onShare } = props;
+  const { language, row, visit, destination, onBack, onShare } = props;
   const u = ui[language], t = copy[language];
   const { garage, status, minutes, distance } = row;
-  const returning = parked && destination !== null && !destination.id;
   const later = isLater(visit.arrival);
   return <article className="parking-details" aria-label={garage.name}>
     <div className="details-nav">
@@ -173,26 +176,15 @@ export function ParkingDetails(props: DetailsProps) {
     </div>
     <div className="details-top">
       <LotBadge row={row} language={language} />
-      {returning ? <span className="open">{u.returnHeading}</span> :
-        <span className={tones[status]}>{statusText(row, language, later)}</span>}
+      <span className={tones[status]}>{statusText(row, language, later)}</span>
     </div>
     <h2>{shortName(garage)}</h2>
     <p className="details-address"><MapPin size={15} />{garage.address || t.addressFallback}</p>
-    {returning && props.carNote && <p className="car-note">{props.carNote}</p>}
     {(status !== "restricted" || minutes !== null) && <div className="details-facts">
-      {!returning && status !== "restricted" && <Status {...props} />}
+      {status !== "restricted" && <Status {...props} />}
       {minutes !== null && distance !== null && <span><Footprints size={16} />{u.minuteWalk(minutes)} · {distance.toLocaleString(language)} m</span>}
     </div>}
-    {returning ? <>
-      <div className="detail-actions">
-        <a className="button primary" href={returnDirections(garage)} target="_blank" rel="noreferrer"
-          onClick={() => countEvent("route-walk")}><Footprints size={16} />{u.returnCar}</a>
-        <button type="button" className="button outline park-here parked" onClick={onPark}>
-          <CarFront size={17} />{u.myCar}
-        </button>
-      </div>
-      <p className="help-text">{row.walk ? u.walkEstimate : u.straightLine}</p>
-    </> : <VisitorDetails {...props} />}
+    <VisitorDetails {...props} />
   </article>;
 }
 
@@ -225,7 +217,7 @@ function VisitorDetails({ row, language, destination, onPark, parked, visit, sta
         <CarFront size={17} />{parked ? u.saveHere : u.saveCar}
       </button>
     </div>
-    {destination && <p className="help-text">{row.walk ? u.walkEstimate : u.straightLine}</p>}
+    {destination && <p className="help-text">{row.walk ? <>{u.walkEstimate} <WalkCredit /></> : u.straightLine}</p>}
     {status !== "restricted" && <StayCost row={row} language={language} visit={visit} start={start} />}
     {!stale && row.current !== null && garage.outlook && <GarageOutlook language={language} outlook={garage.outlook} />}
     <div className="rate-detail">

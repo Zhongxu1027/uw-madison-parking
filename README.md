@@ -1,14 +1,14 @@
 # UW–Madison Visitor Parking
 
-Use the [interactive parking map](https://zhongxu1027.github.io/uw-madison-parking/) to compare visitor parking, plan a visit or find a parked car. Try [a two-hour visit to Bascom Hall](https://zhongxu1027.github.io/uw-madison-parking/?b=0050) or [a four-hour stay near Computer Sciences](https://zhongxu1027.github.io/uw-madison-parking/?b=0155&stay=240). English and Simplified Chinese are available in the header.
+Use the [parking finder](https://zhongxu1027.github.io/uw-madison-parking/) to compare visitor parking, plan a visit or find a parked car. Try [a two-hour visit to Bascom Hall](https://zhongxu1027.github.io/uw-madison-parking/?b=0050) or [a four-hour stay near Computer Sciences](https://zhongxu1027.github.io/uw-madison-parking/?b=0155&stay=240). English and Simplified Chinese are available in the header.
 
 ## Plan a visit
 
-- Search buildings, departments, streets, campus numbers or lots. Press `/` for search, use the arrow keys to choose a result and Enter to confirm. Tap a landmark on the map to select a destination.
+- Search buildings, departments, streets, campus numbers or lots. Press `/` for search, use the arrow keys to choose a result and Enter to confirm. Choose a popular or recent destination from the search box.
 - Set arrival to now, 15, 30 or 60 minutes from now, or a Madison date and time within seven days. The default stay is two hours. Durations range from 30 minutes to 24 hours.
 - Filter by spaces, total parking cost, walking time, operator or visitor EV charging. Sort by distance, spaces, price or lot number. When forecasts are unavailable, the planner offers price and distance comparisons and pauses space filters.
-- Choose **Spaces** or **Price** on the map. Select a marker or card for a cost breakdown, entry rules, vehicle clearances, trends and navigation. Tap grouped markers to zoom. The map also supports dragging, pinch zoom, arrow keys, `+`, `-` and Home.
-- **Share** copies a link with the building (`b`), facility (`lot`), arrival delay (`in`) or Unix time in milliseconds (`at`), and duration in minutes (`stay`). Past arrivals revert to the present. Filters, GPS, personal notes and unrelated URL parameters are omitted.
+- Compare spaces and estimated total prices side by side. Selecting a building adds walk times. Open any row to check the cost breakdown, entry rules, vehicle clearances and trends. Use **Directions** on the row to start navigation.
+- **Share** copies a link with the building (`b`), facility (`lot`), arrival delay (`in`) or Unix time in milliseconds (`at`), and duration in minutes (`stay`). Past arrivals revert to the present. Filters, personal notes and unrelated URL parameters are omitted.
 
 The initial list prioritizes open spaces. With a destination, the nearest open location leads unless an even closer facility has no confirmed count. Full and restricted facilities come last in this view. Counts from 1 to 19 are marked as limited. Estimates and displayed times use `America/Chicago`, including daylight saving changes.
 
@@ -16,9 +16,9 @@ The initial list prioritizes open spaces. With a destination, the nearest open l
 
 **Saved** keeps favorite garages. **My car** records the facility, entry time and an optional level or space note. Entry can be backdated up to seven days. The estimated running cost follows the same rates as the planner. Edit the record or confirm **End parking** to remove it. Saving a location does not pay for or reserve parking.
 
-Favorites, the last three selected buildings, language and the parking record are kept in the browser's local storage. If storage is blocked, the app shows a warning and changes last for the current tab. Location is requested only on demand, is used in memory and is excluded from shared links, history state and usage events. **Route from my location** calculates an approximate walk back to the car on-device. Opening directions hands the selected route to Google Maps.
+Favorites, the last three selected buildings, language and the parking record are kept in the browser's local storage. If storage is blocked, the app shows a warning and changes last for the current tab. The site never requests your device location. Selecting directions opens Google Maps. **Walk to my car** supplies only the garage destination, leaving the starting point to the navigation app.
 
-After an online production visit on a supported device, a service worker caches the app, map and directory under the site's own path. The browser may evict this cache. Offline visits can still use local search, rates, saved parking and the map. A location fix may require a signal. Live counts and external directions require a connection. The cache excludes parking snapshots, analytics and personalized URLs.
+After an online production visit on a supported device, a service worker caches the app, walking distances and directory under the site's own path. The browser may evict this cache. Offline visits can still use local search, rates, saved parking and walking estimates. Live counts and external directions require a connection. The cache excludes parking snapshots, analytics and personalized URLs.
 
 ## Visitor rates and access
 
@@ -26,38 +26,17 @@ The planner divides each visit at changes in the applicable rate. It rounds up w
 
 Access notes, charging locations and clearance data were reviewed on December 15, 2026. They are curated in [src/facilities.ts](src/facilities.ts) and the entry checks in [src/planner.ts](src/planner.ts) and [src/parking.ts](src/parking.ts). Recheck these sources when UW changes an entrance or reopens a lot. Remove the Lot 130 closure when confirmed, and review the dated detours for Lots 7 and 17. Lot 29's visitor overnight restriction is flagged when a stay extends past local midnight. Check posted limits for the specific entrance and floor. General parking availability does not indicate charger availability. [UW lot hours](https://transportation.wisc.edu/parking-lots/locations-and-hours/) · [Construction notices](https://transportation.wisc.edu/construction/) · [EV charging](https://transportation.wisc.edu/parking-lots/#evcharge) · [Clearance directory](https://transportation.wisc.edu/parking-lots/lot-clearance-info/)
 
-## Map data and routing
+## Walking estimates
 
-The [bundled map and pedestrian network](src/data/campus-map.json) are derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), extracted December 16, 2026 UTC, and are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The production app displays attribution and needs no third-party tile service. The map uses a local projection in metres with north up.
+The [walking distance table](src/data/walk-distances.json) is derived from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), extracted December 16, 2026 UTC. The table is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
-The app finds short walks over the connected pedestrian network and estimates time at 80 metres/minute. It falls back to straight-line distance × 1.3 when a usable path is missing. Connections to building or garage coordinates are approximate. Routes may include stairs and may miss closures. Always follow signs at the site.
+The [generator](scripts/build-walk-distances.ts) computes distances along connected public pedestrian paths. The app looks up distances by garage and building ID and estimates walking time at 80 metres per minute. New or uncertain connections use straight-line distance × 1.3, marked with ≈. Building entrances are approximate. Paths can include stairs or temporary closures.
 
-To refresh the map, export the following two Overpass queries to `campus.json` and `overview.json`, then run `npm run build:map -- /path/to/campus.json /path/to/overview.json`. The smaller second query adds context on tall screens. The raw exports stay outside Git. Normal builds use the committed extract.
+When the directory or walkways change, export this Overpass query as JSON outside the repository, then run `npm run build:walks -- /path/to/paths.json`. Normal builds use the committed table. No routing service is called during a search.
 
 ```text
 [out:json][timeout:45][bbox:43.052,-89.455,43.097,-89.376];
-(way["highway"];
-way["railway"="rail"];
-way["building"];
-way["natural"~"water|wood|wetland|scrub|grassland|beach"];
-way["landuse"~"grass|forest|recreation_ground|cemetery|meadow|village_green|allotments|farmland"];
-way["leisure"~"park|pitch|nature_reserve|garden|golf_course|stadium|track|playground|common"];
-way["waterway"~"stream|river|canal"];
-way["amenity"="parking"];
-relation["natural"="water"];
-);
-out geom;
-```
-
-```text
-[out:json][timeout:45][bbox:43.018,-89.455,43.052,-89.376];
-(way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)"];
-way["railway"="rail"];
-way["natural"~"water|wood|wetland|scrub|grassland"];
-way["landuse"~"forest|recreation_ground|cemetery|meadow"];
-way["leisure"~"park|nature_reserve|garden|golf_course|stadium|common"];
-relation["natural"="water"];
-);
+way["highway"~"^(path|footway|cycleway|steps|pedestrian)$"];
 out geom;
 ```
 
@@ -114,7 +93,7 @@ npm run update:parking
 npm run dev
 ```
 
-Run `npm run update:buildings` to refresh the building directory, `npm test` for logic, map, feed and data tests, and `npm run build` to type-check and create the site and offline worker in `dist/`.
+Run `npm run update:buildings` to refresh the building directory, `npm test` for logic, walking distance, feed and data tests, and `npm run build` to type-check and create the site and offline worker in `dist/`.
 
 The Playwright suite builds the app under its Pages subdirectory and uses controlled feed responses. It checks keyboard and touch interactions, phone and desktop layouts, filters, car recovery, offline reloads, sharing and automated accessibility rules. Choose a Playwright installation or supply an existing Chrome executable through `CHROME_BIN`.
 

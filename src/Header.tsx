@@ -74,7 +74,6 @@ export function DataStatus(props: StatusProps) {
       <div className="external-links">
         <a href={CAMPUS_HOURS_URL} target="_blank" rel="noreferrer">{t.campusHours}<ArrowUpRight size={14} /></a>
         <a href={CITY_GARAGE_URL} target="_blank" rel="noreferrer">{t.cityDetails}<ArrowUpRight size={14} /></a>
-        <a href={CAMPUS_MAP_URL} target="_blank" rel="noreferrer">{t.campusMap}<ArrowUpRight size={14} /></a>
       </div>
     </Modal>}
   </>;
@@ -83,7 +82,6 @@ export function DataStatus(props: StatusProps) {
 type Props = {
   language: Language;
   savedOnly: boolean;
-  expanded: boolean;
   savedCount: number;
   parked: boolean;
   onSaved: () => void;
@@ -93,9 +91,9 @@ type Props = {
   children: React.ReactNode;
 };
 
-export default function Header({ language, expanded, savedOnly, savedCount, parked, onSaved, onLanguage, onCar, onHome, children }: Props) {
+export default function Header({ language, savedOnly, savedCount, parked, onSaved, onLanguage, onCar, onHome, children }: Props) {
   const t = copy[language], u = ui[language];
-  return <header className="topbar" inert={expanded}>
+  return <header className="topbar">
     <button type="button" className="brand" title={u.showAll} onClick={onHome}>
       <img alt="" src="./favicon.svg" width="38" height="40" />
       <span>{u.name}</span><span className="school">{u.campus}</span>

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import campusDirectory from "./data/garages.json";
-import mapUrl from "./data/campus-map.json?url";
 import { CITY_GARAGE, isStale, type Feed, type Garage, type ParkingRow, type Source } from "./parking";
 import { readParking, newestFeed, type Snapshot } from "./parking-client";
-import type { CampusMapData } from "./map/geometry";
 import { MINUTE } from "./planner";
 
 export const knownCampus: Garage[] = campusDirectory.map(row => ({
@@ -110,22 +108,4 @@ export function useParking() {
 
   const pending = busy && sources.every(source => !states[source].feed && !states[source].failed);
   return { states, busy, now, refresh, pending, showSkeleton: pending && !offline && !slow, offline, rows };
-}
-
-export function useCampusMap() {
-  const [data, setData] = useState<CampusMapData | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [reload, setReload] = useState(0);
-  useEffect(() => {
-    const request = new AbortController();
-    setFailed(false);
-    fetch(mapUrl, { signal: request.signal }).then(async response => {
-      if (!response.ok) throw new Error("Map unavailable");
-      const map = await response.json() as CampusMapData;
-      if (!map.walk?.length || !map.layers?.water || !map.labels) throw new Error("Incomplete map");
-      if (!request.signal.aborted) setData(map);
-    }).catch(() => { if (!request.signal.aborted) setFailed(true); });
-    return () => request.abort();
-  }, [reload]);
-  return { data, failed, retry: () => setReload(n => n + 1) };
 }

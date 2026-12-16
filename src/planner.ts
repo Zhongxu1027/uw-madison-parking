@@ -3,7 +3,6 @@ import { availabilityStatus, distanceMeters, hasSpaces, MADISON_TIME_ZONE, MIN_S
 import { accessAdvisory, hasCharging } from "./facilities.ts";
 import { estimateStay } from "./visitor-rates.ts";
 import type { Language } from "./language.ts";
-import type { Walk } from "./map/walking.ts";
 
 export const MINUTE = 60_000;
 export const ARRIVALS = [0, 15, 30, 60] as const;
@@ -106,7 +105,7 @@ export function shortName(garage: Garage) {
   return garage.name.replace(/\s*\(Lot \d+\)$/i, "");
 }
 
-export function planParking(rows: ParkingRow[], destination: Coordinates | null, routes: Map<string, Walk>,
+export function planParking(rows: ParkingRow[], destination: Coordinates | null, routes: Map<string, number>,
   now: number, { arrival, stay }: Visit) {
   const start = arrivalTime(arrival, now);
   const date = madisonInput(start).slice(0, 10);
@@ -126,7 +125,7 @@ export function planParking(rows: ParkingRow[], destination: Coordinates | null,
     const status = advisory === "picnicClosed" || noOvernight || estimate.closed || forecast?.restricted ? "restricted" :
       availabilityStatus({ ...row, garage: { ...garage, available: reading } }, start);
     const walk = routes.get(garage.id);
-    const distance = destination ? walk?.metres ?? Math.round(distanceMeters(garage.coordinates, destination) * 1.3) : null;
+    const distance = destination ? walk ?? Math.round(distanceMeters(garage.coordinates, destination) * 1.3) : null;
     const minutes = distance === null ? null : Math.max(1, Math.round(distance / 80));
     return {
       ...row, estimate, distance, minutes, walk, forecast, current, advisory, noOvernight, charging: hasCharging(garage),

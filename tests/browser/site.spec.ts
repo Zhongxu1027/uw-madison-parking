@@ -28,7 +28,8 @@ async function load(page: Page, query = "") {
   await page.route("**/parking.json?*", route => route.fulfill({ json: snapshot }));
   await page.goto("./" + query);
   await expect(page.locator(".freshness.connected")).toBeVisible();
-  await expect(page.locator(".map-placeholder")).toHaveCount(0);
+  await expect(page.locator(".campus-map, .map-pin, .map-buttons, canvas")).toHaveCount(0);
+  expect(await page.evaluate(() => performance.getEntriesByType("resource").some(r => r.name.includes("campus-map")))).toBe(false);
   await page.evaluate(() => document.fonts.ready);
 }
 function card(page: Page, id: string) {
@@ -36,7 +37,7 @@ function card(page: Page, id: string) {
 }
 async function expectFit(page: Page) {
   const overflow = await page.evaluate(() => {
-    const selectors = ["html", ".workspace", ".topbar", ".planner", ".parking-card", ".card-facts", ".map-pin",
+    const selectors = ["html", ".workspace", ".topbar", ".planner", ".parking-card", ".card-facts", ".card-address",
       ".result-panel", ".modal", ".modal-inner", ".parking-details", ".planner-controls", ".detail-actions", ".result-heading"];
     return [...document.querySelectorAll<HTMLElement>(selectors.join(","))].flatMap(el =>
       el.scrollWidth > el.clientWidth + 2 ? [[el.className || el.tagName, el.scrollWidth, el.clientWidth]] : []);
@@ -49,24 +50,20 @@ async function checkAccessibility(page: Page) {
   expect(issues).toEqual([]);
 }
 
-test("map and parking cards work as a pair, with directly usable directions and trend", async ({ page }) => {
+test("parking rows show spaces, total price, directions and a direct link to details", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", err => errors.push(err.message));
   page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
   await load(page);
   await expect(page.locator(".parking-card")).toHaveCount(16);
-  await expect(page.locator(".map-pin")).toHaveCount(16);
   const first = page.locator(".parking-card").first();
   await expect(first).toHaveAttribute("data-id", "city-5");
   await expect(first).toContainText("$3.60");
   await first.locator(".drive-link").click({ trial: true });
   await expect(first.locator(".drive-link")).toHaveAttribute("href", /415\+N\+Lake\+St.*travelmode=driving/);
-  await page.getByRole("button", { name: "Price", exact: true }).click();
-  await expect(page.locator('.map-pin[data-id="city-5"]')).toHaveText("$3.60");
-  const pin = page.locator('.map-pin[data-id="campus-6"]');
-  await pin.hover();
-  await expect(card(page, "campus-6")).toHaveClass(/highlighted/);
-  await pin.click();
+  await expect(first.locator(".count-block")).toContainText("754");
+  await expect(page.locator(".parking-card").nth(3)).toBeInViewport({ ratio: 1 });
+  await card(page, "campus-6").locator(".card-trigger").click();
   await expect(page).toHaveURL(/lot=campus-6/);
   await expect(page.getByRole("heading", { name: "HC White Garage" })).toBeVisible();
   await page.getByRole("button", { name: "View trend" }).click();
@@ -80,7 +77,32 @@ test("map and parking cards work as a pair, with directly usable directions and 
   expect(errors).toEqual([]);
 });
 
-test("search, keyboard, walking route, share, cost and filters survive live changes", async ({ page }) => {
+test("desktop compares parking in aligned columns and preserves scroll and focus on return", async ({ page }) => {
+  await load(page, "?b=0050");
+  const cards = page.locator(".parking-card");
+  for (const width of [801, 900, 1030, 1031, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expectFit(page);
+    for (const selector of [".count-block", ".cost-block", ".walk-block"]) {
+      const positions = await cards.locator(selector).evaluateAll(elements =>
+        elements.map(element => element.getBoundingClientRect().left));
+      expect(positions).toHaveLength(16);
+      expect(Math.max(...positions) - Math.min(...positions)).toBeLessThan(1);
+    }
+  }
+  const row = cards.nth(12);
+  await row.evaluate(el => el.scrollIntoView({ block: "center" }));
+  const before = await page.evaluate(() => scrollY);
+  expect(before).toBeGreaterThan(800);
+  await row.locator(".card-trigger").click();
+  await expect(page.locator(".parking-details")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await page.locator(".back").click();
+  await expect(row.locator(".card-trigger")).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0);
+});
+
+test("search, keyboard, walking estimates, share, cost and filters survive live changes", async ({ page }) => {
   await load(page);
   await page.keyboard.press("/");
   const field = page.locator("#building-search");
@@ -90,7 +112,6 @@ test("search, keyboard, walking route, share, cost and filters survive live chan
   await field.press("ArrowDown");
   await field.press("Enter");
   await expect(page).toHaveURL(/\?b=0050$/);
-  await expect(page.locator(".walk-path")).toBeVisible();
   await expect(page.locator(".parking-card").first()).toHaveAttribute("data-id", "campus-6");
   await expect(page.locator(".parking-card").first()).toContainText("5 min");
   await page.getByLabel("Duration").selectOption("240");
@@ -101,7 +122,6 @@ test("search, keyboard, walking route, share, cost and filters survive live chan
   await page.getByRole("button", { name: "5 min", exact: true }).click();
   await page.getByRole("button", { name: "Show 1 location" }).click();
   await expect(page.locator(".parking-card")).toHaveCount(1);
-  await expect(page.locator(".map-pin")).toHaveCount(1);
   await page.getByRole("button", { name: "Clear filters" }).click();
   await card(page, "campus-6").locator(".card-trigger").click();
   await expect(page.locator('.detail-actions a[href*="walking"]')).toHaveAttribute("href", /origin=43\..*destination=43\..*walking/);
@@ -149,26 +169,34 @@ test("saved lots, parking memory, parking cost and Chinese persist without shari
   expect(await page.evaluate(() => localStorage.getItem("uw-madison-parking.car"))).toBeNull();
 });
 
-test("mobile clusters, locate-on-request, language and detail layout", async ({ browser, baseURL }) => {
+test("mobile starts with three full rows, supports touch search and never asks for device location", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true,
-    hasTouch: true, permissions: ["geolocation"], geolocation: { longitude: -89.405, latitude: 43.075 } });
+    hasTouch: true });
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "geolocation", { get() {
+      document.documentElement.dataset.locationAccessed = "yes";
+      return undefined;
+    } });
+  });
   const page = await context.newPage();
   await load(page);
   await expectFit(page);
-  const group = page.locator(".map-pin.group").last();
-  await group.tap();
-  await expect(page.locator(".map-pin.group")).toHaveCount(0);
-  await page.getByRole("button", { name: "Expand map" }).tap();
-  await expect(page.locator(".campus-map")).toHaveCSS("position", "fixed");
-  await page.getByRole("button", { name: "Zoom in", exact: true }).tap();
-  await page.locator(".close-map").tap();
-  await page.getByRole("button", { name: "Use my location" }).tap();
-  await expect(page.locator("#building-search")).toHaveValue("My location");
-  expect(page.url()).not.toMatch(/43\.075|89\.405/);
+  await expect(page.locator(".parking-card").nth(2)).toBeInViewport({ ratio: 1 });
+  await page.locator("#building-search").tap();
+  await expect(page.getByRole("option", { name: "Use my location" })).toHaveCount(0);
+  await page.getByRole("option", { name: "Bascom Hall" }).tap();
+  await expect(page.locator("#building-search")).toHaveValue("Bascom Hall");
+  await expect(page.locator(".walk-block").first()).toContainText("5 min");
   await page.locator(".language").tap();
+  await expect(page.locator(".walk-block").first()).toContainText("5 分钟");
   await expectFit(page);
+  for (const width of [320, 360, 375, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expectFit(page);
+  }
   await page.locator(".parking-card .card-trigger").first().tap();
   await expect(page.locator(".detail-actions")).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-location-accessed", "yes");
   await expectFit(page);
   await context.close();
 });
@@ -192,13 +220,12 @@ test("no page overflow or accessibility violations on primary screens", async ({
   }
 });
 
-test("EV filter, posted clearances and construction closures agree between the list, detail and map", async ({ page }) => {
+test("EV filter, posted clearances and construction closures agree between the list and detail", async ({ page }) => {
   await load(page);
   await page.locator(".filter-trigger").click();
   await page.getByRole("checkbox", { name: "EV charging" }).check();
   await page.getByRole("button", { name: "Show 9 locations" }).click();
   await expect(page.locator(".parking-card")).toHaveCount(9);
-  await expect(page.locator(".map-pin")).toHaveCount(9);
   await expect(card(page, "campus-15")).toHaveCount(0);
   await card(page, "campus-17").locator(".card-trigger").click();
   await expect(page.locator(".advisory")).toContainText("east entrance");
@@ -320,23 +347,20 @@ test("empty states recover, and no forecast cannot silently turn a space filter 
   await expect(page.getByLabel("Sort by")).toHaveValue("spaces");
 });
 
-test("storage restrictions keep the session usable and rejected locations do not change the destination", async ({ page }) => {
+test("storage restrictions keep search and session favorites usable", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, "localStorage", { get: () => { throw Error("disabled"); } });
-    Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition: (_: unknown, fail: () => void) => fail() } });
   });
   await load(page, "?b=0050");
   await card(page, "campus-6").locator(".bookmark").click();
   await expect(page.getByText(/Storage is blocked/)).toBeVisible();
-  await page.locator(".map-buttons button[title='Use my location']").click();
-  await expect(page.locator(".toast")).toContainText("access your location");
   await expect(page.locator("#building-search")).toHaveValue("Bascom Hall");
   await page.getByRole("button", { name: "Saved", exact: true }).click();
   await expect(page.locator(".parking-card")).toHaveCount(1);
   await expect(page.locator(".parking-card")).toHaveAttribute("data-id", "campus-6");
 });
 
-test("the map, rates and saved cards can be used while a slow request is still pending", async ({ page }) => {
+test("search, rates and saved cards can be used while a slow request is still pending", async ({ page }) => {
   let resume!: () => void;
   const hold = new Promise<void>(resolve => { resume = resolve; });
   await page.clock.setFixedTime(at);
@@ -345,6 +369,9 @@ test("the map, rates and saved cards can be used while a slow request is still p
   try {
     await expect(page.locator(".parking-card")).toHaveCount(16);
     await expect(page.locator(".freshness")).toContainText("Updating parking");
+    await page.locator("#building-search").fill("Bascom");
+    await page.locator("#building-search").press("Enter");
+    await expect(card(page, "campus-6").locator(".walk-block")).toContainText("5 min");
     await expect(card(page, "city-5")).toContainText("$3.60");
     await expect(card(page, "city-5")).not.toContainText("754");
     await card(page, "city-5").locator(".bookmark").click();
@@ -357,7 +384,7 @@ test("the map, rates and saved cards can be used while a slow request is still p
 test.describe("offline support", () => {
   test.use({ serviceWorkers: "allow" });
 
-  test("offline reload retains the app, map and parked car, never cached availability", async ({ page, context }) => {
+  test("offline reload retains local search, estimates and parked car without caching maps or availability", async ({ page, context }) => {
     await load(page);
     await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await page.getByRole("button", { name: "My car", exact: true }).click();
@@ -365,7 +392,8 @@ test.describe("offline support", () => {
     await page.getByRole("button", { name: "Save parking spot" }).click();
     const cached = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async key =>
       (await (await caches.open(key)).keys()).map(r => r.url)))).flat());
-    expect(cached.some(url => url.includes("campus-map"))).toBeTruthy();
+    expect(cached.some(url => url.includes("campus-map"))).toBeFalsy();
+    expect(cached.some(url => url.endsWith(".js"))).toBeTruthy();
     expect(cached.some(url => url.includes("parking.json"))).toBeFalsy();
     await page.unrouteAll();
     await context.setOffline(true);
@@ -374,15 +402,15 @@ test.describe("offline support", () => {
     await expect(page.locator(".refresh")).toBeDisabled();
     const resources = await page.evaluate(() => performance.getEntriesByType("resource").map(r => r.name));
     expect(resources.filter(url => url.includes("parking.json"))).toEqual([]);
-    await expect(page.locator(".landmark").first()).toBeVisible();
+    await page.locator("#building-search").fill("Bascom");
+    await page.locator("#building-search").press("Enter");
+    await expect(card(page, "campus-6").locator(".walk-block")).toContainText("5 min");
     await expect(page.locator(".parking-card .count-block.open")).toHaveCount(0);
     await page.getByRole("button", { name: "My car", exact: true }).click();
     await expect(page.getByText("HC White Garage (Lot 6)")).toBeVisible();
   });
 
-  test("the car can be logged after arrival, edited, and found on the offline map without exposing GPS coordinates", async ({ page, context }) => {
-    await context.grantPermissions(["geolocation"]);
-    await context.setGeolocation({ longitude: -89.40489, latitude: 43.07512 });
+  test("parked car details and notes remain available offline, walking directions omit the origin", async ({ page, context }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await load(page);
     await page.evaluate(async () => { await navigator.serviceWorker.ready; });
@@ -407,15 +435,14 @@ test.describe("offline support", () => {
     await context.setOffline(true);
     await page.reload();
     await car.click();
-    await page.getByText("Route from my location").click();
-    await expect(page.locator(".walk-path")).toBeVisible();
-    await expect(page.getByText("Back to your car")).toBeVisible();
-    await expect(page.locator(".parking-details .car-note")).toHaveText("Level 5 east");
-    const link = page.locator(".parking-details").getByRole("link", { name: "Walk to my car" });
-    await expect(link).toHaveAttribute("href", /travelmode=walking/);
-    expect(await link.getAttribute("href")).not.toMatch(/origin=|89\.40489|43\.07512/);
-    expect(page.url()).not.toMatch(/89\.40489|43\.07512|Level/);
-    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/89\.40489|43\.07512/);
+    await expect(page.locator("dialog .car-note")).toHaveText("Level 5 east");
+    await expect(page.locator(".car-heading")).toContainText("600 N. Park Street");
+    const link = page.getByRole("link", { name: "Walk to my car" });
+    await expect(link).toHaveAttribute("href", /destination=43\..*travelmode=walking/);
+    expect(await link.getAttribute("href")).not.toMatch(/origin=|Level/);
+    await page.getByRole("button", { name: "Parking details" }).click();
+    await expect(page.getByRole("heading", { name: "HC White Garage" })).toBeVisible();
+    expect(page.url()).not.toMatch(/Level/);
     await expectFit(page);
   });
 });

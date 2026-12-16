@@ -93,7 +93,7 @@ test("closures override positive counts, free rates and overnight trips in Madis
 
 test("walking, space, price, operator and EV filters compose without changing the source order", () => {
   const rows = [lot("city", 900), lot("17", 20), lot("7", 0), lot("6", 19), lot("15", null)];
-  const routes = new Map(rows.map((r, i) => [r.garage.id, { metres: 320 + i * 80, path: [] }]));
+  const routes = new Map(rows.map((r, i) => [r.garage.id, 320 + i * 80]));
   const plans = planParking(rows, CITY_GARAGE.coordinates, routes, now, visit);
   const filters = { ...DEFAULT_FILTERS, maxWalk: 5, maxCost: 400, spaces: 20, source: "campus", charging: true } as const;
   assert.equal(activeFilterCount(filters), 5);

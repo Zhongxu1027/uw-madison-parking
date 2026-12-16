@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CarFront, Footprints, LocateFixed, MapPin, Pencil } from "lucide-react";
+import { CarFront, Footprints, Info, Pencil } from "lucide-react";
 import { formatMadisonTime } from "./language";
 import Modal, { type ModalProps } from "./Modal";
 import type { ParkedCar } from "./personal";
@@ -15,10 +15,9 @@ type Props = ModalProps & {
   initialId: string | null;
   onPark: (value: ParkedCar | null) => void;
   onShow: (id: string) => void;
-  onReturn: (id: string) => void;
 };
 
-export default function CarDialog({ language, rows, now, car, initialId, onPark, onClose, onShow, onReturn }: Props) {
+export default function CarDialog({ language, rows, now, car, initialId, onPark, onClose, onShow }: Props) {
   const u = ui[language];
   const parked = rows.find(row => row.garage.id === car?.id);
   const replacing = !!car && !!initialId && car.id !== initialId;
@@ -88,13 +87,9 @@ export default function CarDialog({ language, rows, now, car, initialId, onPark,
         <div><small>{u.currentCost}</small><strong>{formatCost(cents, language)}</strong></div>
       </div>
       <p className="help-text">{u.feeNote}</p>
-      <button type="button" className="button primary find-car" onClick={() => onReturn(car.id)}>
-        <LocateFixed size={17} />{u.findCar}
-      </button>
-      <p className="help-text">{u.carLocationHint}</p>
       <div className="modal-actions car-actions">
-        <button type="button" className="button outline" onClick={() => onShow(car.id)}><MapPin size={16} />{u.showSpot}</button>
-        <a className="button outline" href={returnDirections(parked.garage)} target="_blank" rel="noreferrer">
+        <button type="button" className="button outline" onClick={() => onShow(car.id)}><Info size={16} />{u.showSpot}</button>
+        <a className="button primary" href={returnDirections(parked.garage)} target="_blank" rel="noreferrer">
           <Footprints size={17} />{u.returnCar}
         </a>
       </div>

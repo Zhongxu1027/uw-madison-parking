@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight, CircleParking, Clock3, LocateFixed, MapPin, Search, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, CircleParking, Clock3, MapPin, Search, X } from "lucide-react";
 import data from "./data/buildings.json";
 import { popularDestinations, searchBuildings, type Building } from "./buildings";
 import { CAMPUS_MAP_URL, type Garage } from "./parking";
@@ -16,7 +16,6 @@ const shortcuts = popularDestinations.flatMap(labels => {
 });
 
 type Choice =
-  | { type: "location" }
   | { type: "garage"; garage: Garage }
   | { type: "popular" | "building" | "recent"; place: Building; label?: string };
 
@@ -37,11 +36,9 @@ interface Props {
   onForget: () => void;
   onChange: (place: Building | null) => void;
   onSelect: (id: string) => void;
-  onLocate: () => void;
-  locating: boolean;
 }
 
-export default function BuildingSearch({ language, destination, garages, recent, onForget, onChange, onSelect, onLocate, locating }: Props) {
+export default function BuildingSearch({ language, destination, garages, recent, onForget, onChange, onSelect }: Props) {
   const t = copy[language], u = ui[language];
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -53,7 +50,6 @@ export default function BuildingSearch({ language, destination, garages, recent,
     if (!open) return [];
     const options: Choice[] = [];
     if (!term) {
-      options.push({ type: "location" });
       for (const id of recent) {
         const place = buildings.find(item => item.id === id);
         if (place) options.push({ type: "recent", place });
@@ -79,7 +75,7 @@ export default function BuildingSearch({ language, destination, garages, recent,
     const shortcut = (event: KeyboardEvent) => {
       if (event.key !== "/" || event.altKey || event.ctrlKey || event.metaKey || event.isComposing ||
           (event.target as HTMLElement)?.closest("input,textarea,select,[contenteditable]") ||
-          document.querySelector("dialog[open]") || input.current?.closest("[inert]")) return;
+          document.querySelector("dialog[open]")) return;
       event.preventDefault();
       input.current?.focus();
     };
@@ -100,12 +96,11 @@ export default function BuildingSearch({ language, destination, garages, recent,
   function select(choice: Choice) {
     close();
     input.current?.blur();
-    if (choice.type === "location") onLocate();
-    else if (choice.type === "garage") onSelect(choice.garage.id);
+    if (choice.type === "garage") onSelect(choice.garage.id);
     else onChange(choice.place);
   }
-  const current = destination && !destination.id ? u.location : destination?.name ?? "";
-  const headings = { building: u.places, popular: u.popular, recent: u.recent, garage: u.findLot, location: "" };
+  const current = destination?.name ?? "";
+  const headings = { building: u.places, popular: u.popular, recent: u.recent, garage: u.findLot };
 
   return <div className="building-finder" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) close();
@@ -146,13 +141,12 @@ export default function BuildingSearch({ language, destination, garages, recent,
           const type = choice.type;
           const isPopular = type === "popular";
           const group = i === 0 || choices[i - 1].type !== type;
-          const title = type === "location" ? locating ? u.locating : u.useLocation :
-            type === "garage" ? shortName(choice.garage) : choice.label ?? choice.place.name;
-          const detail = type === "location" ? "" : type === "garage" ? choice.garage.address :
+          const title = type === "garage" ? shortName(choice.garage) : choice.label ?? choice.place.name;
+          const detail = type === "garage" ? choice.garage.address :
             isPopular ? "" : choice.place.address;
-          const Icon = type === "location" ? LocateFixed : type === "garage" ? CircleParking : type === "recent" ? Clock3 : MapPin;
+          const Icon = type === "garage" ? CircleParking : type === "recent" ? Clock3 : MapPin;
           return <div key={i} className={"search-entry " + type + (group ? " first" : "")} role="presentation">
-            {group && type !== "location" && <div className="option-group">
+            {group && <div className="option-group">
               {headings[type]}
               {type === "recent" && <button type="button" onMouseDown={e => e.preventDefault()}
                 onClick={() => { input.current?.focus(); onForget(); setActive(-1); }}>{u.clearAll}</button>}

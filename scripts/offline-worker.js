@@ -12,7 +12,13 @@ self.addEventListener("install", event => {
   const requests = [...files].map(url => new Request(url, {
     cache: url.startsWith(base + "assets/") ? "force-cache" : "no-cache",
   }));
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(requests);
+    // All assets are local to this build. Retire obsolete caches once it is complete,
+    // even if the app is pinned in an open tab.
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
