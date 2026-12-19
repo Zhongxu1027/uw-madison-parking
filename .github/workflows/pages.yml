@@ -25,8 +25,27 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Refresh the UW building directory
-        run: npm run update:buildings || echo "::warning::Using the bundled UW building directory"
+      - name: Choose the UTC directory cache key
+        id: directory
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore the most recent UW building directory
+        id: buildings
+        uses: actions/cache/restore@v5
+        with:
+          path: .uw-directory-cache.json
+          key: uw-buildings-v1-${{ steps.directory.outputs.day }}
+          restore-keys: uw-buildings-v1-
+      - name: Use the cached directory or check UW once today
+        if: steps.buildings.outputs.cache-primary-key != ''
+        env:
+          UW_DIRECTORY_DAY: ${{ steps.directory.outputs.day }}
+        run: npm run update:buildings
+      - name: Remember today's directory check even if UW was unavailable
+        if: steps.buildings.outputs.cache-primary-key != '' && steps.buildings.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .uw-directory-cache.json
+          key: ${{ steps.buildings.outputs.cache-primary-key }}
       - name: Build a quality-checked parking backup
         env:
           PARKING_API_URL: ${{ vars.PARKING_API_URL }}

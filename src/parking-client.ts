@@ -1,6 +1,18 @@
 import { FORECAST_MINUTES, MIN_SAMPLE_DAYS, QUALITY_VERSION, withhold, type Feed, type Garage, type Outlook, type ParkingResponse, type Source } from "./parking.ts";
 
-export type Snapshot = ParkingResponse & { failed?: Source[]; qualityVersion?: number };
+export type UpstreamStatus = {
+  status: number | null;
+  failures: number;
+  error?: string;
+  retryAt?: string;
+  lastFailure?: { at: string; status: number | null; error: string };
+};
+
+export type Snapshot = ParkingResponse & {
+  failed?: Source[];
+  qualityVersion?: number;
+  upstream?: Partial<Record<Source, UpstreamStatus>>;
+};
 
 function count(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;

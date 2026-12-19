@@ -5,7 +5,12 @@ export function checkFreshness(snapshot: Snapshot, now: number, checkHistory = f
   const problems: string[] = [];
   for (const source of ["campus", "city"] as const) {
     const feed = snapshot[source];
-    if (!feed || !Array.isArray(feed.garages) || !feed.garages.length) {
+    const poll = snapshot.upstream?.[source];
+    if (snapshot.failed?.includes(source) && poll?.failures) {
+      const status = poll.status === null ? "no HTTP response" : "HTTP " + poll.status;
+      problems.push(source + " collection failed (" + status + ", " + poll.error +
+        ", consecutive failures " + poll.failures + ", retry after " + poll.retryAt + ")");
+    } else if (!feed || !Array.isArray(feed.garages) || !feed.garages.length) {
       problems.push(`${source} has no garage data`);
     } else if (snapshot.failed?.includes(source)) {
       problems.push(source + " collection failed (previous check " + feed.checkedAt + ")");
@@ -42,6 +47,10 @@ if (import.meta.main) {
   const response = await fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`Parking endpoint returned HTTP ${response.status}`);
   const data: Snapshot = await response.json();
+  for (const source of ["campus", "city"] as const) {
+    const poll = data.upstream?.[source];
+    if (poll) console.log(source, "last upstream response", JSON.stringify(poll));
+  }
   const problems = checkFreshness(data, Date.now(), Boolean(process.env.PARKING_API_URL));
   if (data.qualityVersion !== QUALITY_VERSION) problems.push("Missing current parking quality checks");
   if (problems.length) throw new Error(problems.join("\n"));

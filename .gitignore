@@ -7,3 +7,4 @@ public/parking.json
 test-results/
 playwright-report/
 .env*.local
+.uw-directory-cache.json

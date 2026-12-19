@@ -1,5 +1,5 @@
 import { CITY_GARAGE, MADISON_TIME_ZONE } from "../src/parking.ts";
-import type { Feed, Garage, ParkingResponse } from "../src/parking.ts";
+import type { Feed, Garage, Source } from "../src/parking.ts";
 
 const CAMPUS_FEED = "https://www.map.wisc.edu/api/v1/parking";
 const CITY_FEED = "https://www.cityofmadison.com/parking/data/ramp-availability.json";
@@ -88,25 +88,42 @@ export function parseCity(payload: unknown, checkedAt: string): Feed {
   };
 }
 
-async function fetchJson(url: string, fetcher: typeof fetch) {
-  const response = await fetcher(url, {
-    headers: { accept: "application/json" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!response.ok) throw new Error(`Parking feed returned ${response.status}`);
-  return await response.json() as unknown;
-}
+export type CampusCache = { etag: string; garages: Garage[] };
 
-export async function loadParking(fetcher: typeof fetch = fetch): Promise<ParkingResponse> {
-  const [campus, city] = await Promise.allSettled([
-    fetchJson(CAMPUS_FEED, fetcher).then(payload => ({
-      checkedAt: new Date().toISOString(), publishedAt: null, garages: parseCampus(payload),
-    })),
-    fetchJson(CITY_FEED, fetcher).then(payload => parseCity(payload, new Date().toISOString())),
-  ]);
-  return {
-    campus: campus.status === "fulfilled" ? campus.value : null,
-    city: city.status === "fulfilled" ? city.value : null,
-  };
+export type PollResult =
+  | { feed: Feed; status: number; cache: CampusCache | null }
+  | { feed: null; status: number | null; error: string; retryAfter: string | null };
+
+export async function pollFeed(source: Source, cache: CampusCache | null, fetcher: typeof fetch = fetch,
+    clock = Date.now): Promise<PollResult> {
+  const campus = source === "campus";
+  const headers = new Headers({ accept: "application/json" });
+  if (campus && cache) headers.set("If-None-Match", cache.etag);
+  let response: Response | undefined;
+  try {
+    response = await fetcher(campus ? CAMPUS_FEED : CITY_FEED, {
+      headers, cache: "no-store", signal: AbortSignal.timeout(20_000),
+    });
+    const status = response.status;
+    if (status === 304 && campus && cache) {
+      // UW confirmed the same values. They must still pass the freeze check.
+      return { status, cache, feed: {
+        checkedAt: new Date(clock()).toISOString(), publishedAt: null, garages: cache.garages,
+      } };
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      return { feed: null, status, error: "http", retryAfter: response.headers.get("retry-after") };
+    }
+    const payload: unknown = await response.json();
+    const checkedAt = new Date(clock()).toISOString();
+    if (!campus) return { status, cache: null, feed: parseCity(payload, checkedAt) };
+    const garages = parseCampus(payload);
+    const etag = response.headers.get("etag");
+    return { status, cache: etag ? { etag, garages } : null, feed: { checkedAt, publishedAt: null, garages } };
+  } catch (error) {
+    const timeout = error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name);
+    return { feed: null, status: response?.status ?? null, retryAfter: response?.headers.get("retry-after") ?? null,
+      error: timeout ? "timeout" : response ? "invalid-data" : "network" };
+  }
 }

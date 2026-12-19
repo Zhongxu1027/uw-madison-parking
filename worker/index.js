@@ -1,10 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
-import { loadParking } from "../scripts/parking-feeds.ts";
-import { QUALITY_VERSION, safeFeed, withhold } from "../src/parking.ts";
+import { collectParking } from "./collection.ts";
+import { QUALITY_VERSION } from "../src/parking.ts";
 import { initializeHistory, recordAndForecast } from "./outlook.ts";
 
 const MINUTE = 60_000;
 const SNAPSHOT = "latest-parking";
+const CACHE = "campus-validator";
 
 export class ParkingData extends DurableObject {
   pending = null;
@@ -24,31 +25,17 @@ export class ParkingData extends DurableObject {
       const snapshot = await this.pending;
       return snapshot.minute >= minute ? snapshot : this.latest();
     }
-    this.pending = this.collect(minute, previous).finally(() => { this.pending = null; });
+    this.pending = this.collect(previous).finally(() => { this.pending = null; });
     return this.pending;
   }
 
-  async collect(minute, previous) {
-    const result = await loadParking();
-    const failed = [];
-    const now = Date.now();
-    for (const source of ["campus", "city"]) {
-      // Run only on this collection's response. A fallback is never a new observation.
-      try {
-        result[source] = this.ctx.storage.transactionSync(() =>
-          recordAndForecast(this.ctx.storage.sql, source, result[source], now));
-      } catch (error) {
-        console.error("Parking history update failed", source, error);
-        if (result[source]) result[source] = withhold(result[source], { reason: "unverified" });
-      }
-      if (!result[source]) {
-        failed.push(source);
-        const last = previous?.[source];
-        result[source] = last ? withhold(last, last.issue ?? { reason: "unverified" }) : null;
-      } else result[source] = safeFeed(source, result[source], now);
-    }
-    const snapshot = { ...result, qualityVersion: QUALITY_VERSION, failed, minute, attemptedAt: new Date(now).toISOString() };
-    await this.ctx.storage.put(SNAPSHOT, snapshot);
+  async collect(previous) {
+    const validator = await this.ctx.storage.get(CACHE);
+    const { snapshot, cache } = await collectParking(previous, validator ?? null, (source, feed, now) =>
+      this.ctx.storage.transactionSync(() => recordAndForecast(this.ctx.storage.sql, source, feed, now)));
+    const updates = { [SNAPSHOT]: snapshot };
+    if (cache !== (validator ?? null)) updates[CACHE] = cache;
+    await this.ctx.storage.put(updates);
     return snapshot;
   }
 }

@@ -39,7 +39,7 @@ const en = {
   walkLabel: (from: string, to: string) => `Walk from ${from} to ${to}`, driveLabel: (name: string) => `Drive to ${name}`,
   hoursFallback: "Check the official parking rules and signs at the entrance for hours.",
   unofficial: "Unofficial tool. Parking data from UW Transportation Services and the City of Madison.",
-  minuteFooter: "Both feeds are checked every minute. The city may publish new counts less often. Posted event rates and access restrictions may apply.",
+  minuteFooter: "We normally check every minute and slow down during outages. City updates may be less frequent. Posted event rates and access restrictions may apply.",
   footer: "Official space estimates are collected about every 5 minutes. See the update times above. Posted event rates and access restrictions may apply.",
   campusHours: "Campus parking hours", cityDetails: "City garage details",
 };
@@ -78,7 +78,7 @@ const zh: typeof en = {
   walkLabel: (from, to) => `从 ${from} 步行至 ${to}`, driveLabel: name => `导航到 ${name}`,
   hoursFallback: "开放时间以官方说明和入口标牌为准。",
   unofficial: "非官方工具，数据来自 UW Transportation Services 和 City of Madison。",
-  minuteFooter: "网站每分钟向学校和市政府查询一次车位，市府可能间隔几分钟才发布新数字。活动期间的收费和入场限制以现场标牌为准。",
+  minuteFooter: "通常每分钟查询一次，数据源异常时会降低频率。市政府的更新间隔可能更长。活动期间的收费和入场限制以现场标牌为准。",
   footer: "网站约每 5 分钟采集一次官方估算空位，实际更新时间见页面上方。活动期间的收费和入场限制以现场标牌为准。",
   campusHours: "校内停车时间", cityDetails: "市营车库详情",
 };

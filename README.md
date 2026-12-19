@@ -44,7 +44,17 @@ out geom;
 
 Building names, addresses, coordinates, and departments come from the campus map. The search index covers the buildings in the official directory. [UW building data](https://www.map.wisc.edu/api/v1/buildings) · [Campus building directory](https://www.map.wisc.edu/buildings/)
 
-A Cloudflare Worker on the Free plan checks both parking feeds every minute. A SQLite-backed Durable Object stores the latest readings and shares them between the scheduled job and visitors. If a request fails, the service keeps the directory and previous timestamp while hiding that source’s counts. The site shows the city’s publication time separately from the time it checked the feed. All times are local to Madison. [Campus parking feed](https://www.map.wisc.edu/api/v1/parking) · [City parking feed](https://www.cityofmadison.com/parking/data/ramp-availability.json)
+A Cloudflare Worker on the Free plan normally checks both parking feeds once per minute. A SQLite-backed Durable Object stores the latest readings and shares them between the scheduled job and visitors. If a request fails, the service keeps the directory and previous timestamp while hiding that source’s counts. The site shows the city’s publication time separately from the time it checked the feed. All times are local to Madison. [Campus parking feed](https://www.map.wisc.edu/api/v1/parking) · [City parking feed](https://www.cityofmadison.com/parking/data/ramp-availability.json)
+
+### Requests to the data providers
+
+The cron, page visits, GitHub health checks and static backups all share the same minute snapshot. The Worker sends the previous UW ETag with each conditional request. If UW returns HTTP 304, the Worker rechecks the saved values for a freeze. The validator and raw counts stay in private Durable Object storage.
+
+Each source has its own persistent retry time. The Worker doubles the delay after each consecutive failure. HTTP 403 starts at one hour and tops out at six hours, HTTP 429 at 15 minutes up to one hour, and other errors at two minutes up to 30 minutes. A longer `Retry-After` takes precedence. A valid response resets the failure count. A source with frozen, missing, delayed or unverified readings waits five minutes between checks. A tentative recovery or a city jump is checked again the next minute. Skipped polls preserve the last check time and never add observations.
+
+The live snapshot's `upstream` field reports HTTP status, consecutive failures, and any retry time per source. The most recent failure remains visible for 24 hours after the error, including after recovery. The Worker logs each failed attempt without response bodies.
+
+Pages restores the last validated directory from GitHub Actions cache. The first build each UTC day checks UW for changes using its ETag when available. Other builds reuse the result, including a fallback to the last usable directory or the bundled copy on failure. Cache eviction can cause another check. The five-minute static parking backup schedule is independent of directory updates.
 
 ### How to read the counts
 
@@ -72,7 +82,7 @@ The Worker saves the first available forecasts in each five-minute interval and 
 
 ## Feed alerts and usage statistics
 
-The **Check parking feed freshness** workflow checks the deployed endpoint hourly. It uses the `PARKING_API_URL` repository variable when set, otherwise the Pages snapshot. A failed request, a quality hold, missing numeric data, a missing city publication time, or a reading at least 15 minutes old opens a GitHub issue. Subsequent failures share the open issue, which closes after recovery. Enable issue notifications for the repository to receive alerts.
+The **Check parking feed freshness** workflow checks the deployed endpoint hourly. It uses the `PARKING_API_URL` repository variable when set, otherwise the Pages snapshot. A failed request, a quality hold, missing numeric data, a missing city publication time, or a reading at least 15 minutes old opens a GitHub issue. Only the first failure of an incident fails the workflow and opens a bot issue. While that issue stays open, later failures leave a warning and a run summary without another failed run. The first healthy check closes the issue and resets the alert. GitHub issue subscription notifications are separate.
 
 When checking the live Worker, the workflow also checks whether valid observations reached history and whether the three estimates respect their sample thresholds. It logs the error comparisons when available. The initial collection period is a healthy state.
 
@@ -103,7 +113,7 @@ npm run update:parking
 npm run dev
 ```
 
-Run `npm run update:buildings` to refresh the building directory, `npm test` for logic, walking distance, feed and data tests, and `npm run build` to type-check and create the site and offline worker in `dist/`.
+Run `npm run update:buildings` for a manual directory refresh outside the daily Pages cache, `npm test` for logic, walking distance, feed and data tests, and `npm run build` to type-check and create the site and offline worker in `dist/`.
 
 The Playwright suite builds the app under its Pages subdirectory and uses controlled feed responses. It checks keyboard and touch interactions, phone and desktop layouts, filters, car recovery, offline reloads, sharing and automated accessibility rules. Choose a Playwright installation or supply an existing Chrome executable through `CHROME_BIN`.
 
